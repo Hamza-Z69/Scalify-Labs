@@ -7,6 +7,39 @@ import './Footer.css'
 // Clé d'accès Web3Forms (obtenue sur web3forms.com avec l'email destinataire)
 const WEB3FORMS_KEY = 'b5e15c75-4079-48af-ba41-c8c60d06c4d4'
 
+// --- Hachage SHA-256 côté navigateur (EMQ Meta) — Web Crypto natif, aucune dépendance ---
+async function sha256Hex(value) {
+  if (!value) return undefined
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+const normalizeEmail = (v) => (v || '').trim().toLowerCase() || undefined
+
+// Prénom / nom : minuscules, sans espaces superflus (Meta garde les accents en UTF-8).
+const normalizeName = (v) => (v || '').trim().toLowerCase().replace(/\s+/g, ' ') || undefined
+
+// Téléphone au format Meta : chiffres uniquement, avec indicatif pays, sans "+" ni 0 initial.
+// Défaut France (33) si le numéro commence par 0.
+function normalizePhone(v) {
+  let p = (v || '').replace(/[^\d+]/g, '')
+  if (!p) return undefined
+  if (p.startsWith('+')) p = p.slice(1)
+  else if (p.startsWith('00')) p = p.slice(2)
+  else if (p.startsWith('0')) p = '33' + p.slice(1)
+  return p.replace(/\D/g, '') || undefined
+}
+
+// Pays déduit de l'indicatif (code ISO 2 lettres minuscules, format Meta).
+function countryFromPhone(normalizedPhone) {
+  if (!normalizedPhone) return undefined
+  if (normalizedPhone.startsWith('212')) return 'ma'
+  if (normalizedPhone.startsWith('33')) return 'fr'
+  if (normalizedPhone.startsWith('32')) return 'be'
+  if (normalizedPhone.startsWith('41')) return 'ch'
+  return undefined
+}
+
 export default function Footer() {
   const { t, lang, setLang } = useStore()
   const [open, setOpen] = useState(false)
@@ -41,9 +74,30 @@ export default function Footer() {
       const data = await res.json()
       if (data.success) {
         setSent(true); window.dispatchEvent(new Event('scalify:sent'))
-        // Conversion : succès serveur confirmé (pas au clic). Aucune donnée personnelle.
+        // Conversion : succès serveur confirmé (pas au clic).
+        // On enrichit avec les identifiants hachés SHA-256 côté navigateur pour l'EMQ Meta —
+        // jamais de donnée personnelle en clair dans le dataLayer.
+        const lead = { event: 'generate_lead', event_id: eventId, form_name: 'audit_gratuit' }
+        try {
+          const phone = normalizePhone(form.phone)
+          const [em, ph, fn, ln, country] = await Promise.all([
+            sha256Hex(normalizeEmail(form.email)),
+            sha256Hex(phone),
+            sha256Hex(normalizeName(form.firstname)),
+            sha256Hex(normalizeName(form.name)),
+            sha256Hex(countryFromPhone(phone)),
+          ])
+          lead.user_data = {
+            sha256_email_address: em,
+            sha256_phone_number: ph,
+            sha256_first_name: fn,
+            sha256_last_name: ln,
+            sha256_country: country,
+            external_id: em, // identifiant stable du lead = hash de l'email
+          }
+        } catch (_) { /* hachage indisponible (navigateur ancien) — on pousse sans user_data */ }
         window.dataLayer = window.dataLayer || []
-        window.dataLayer.push({ event: 'generate_lead', event_id: eventId, form_name: 'audit_gratuit' })
+        window.dataLayer.push(lead)
       }
       else setError(lang === 'en' ? "Couldn't send — please retry." : "Envoi impossible — réessaie.")
     } catch (_) {
