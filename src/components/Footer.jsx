@@ -20,9 +20,15 @@ export default function Footer() {
   const submit = async (e) => {
     e.preventDefault()
     setSending(true); setError('')
+    // Identifiant unique de l'événement — partagé entre le dataLayer et le payload
+    // envoyé, pour la déduplication future avec l'API de conversions Meta (CAPI).
+    const eventId = (typeof crypto !== 'undefined' && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : String(Date.now()) + Math.random().toString(16).slice(2)
     try {
       const fd = new FormData()
       fd.append('access_key', WEB3FORMS_KEY)
+      fd.append('event_id', eventId)
       fd.append('subject', `Nouveau lead Scalify — ${form.company || `${form.firstname} ${form.name}`}`)
       fd.append('from_name', 'Scalify Labs')
       fd.append('Prénom', form.firstname)
@@ -33,7 +39,12 @@ export default function Footer() {
       fd.append('Message', form.message)
       const res = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd })
       const data = await res.json()
-      if (data.success) { setSent(true); window.dispatchEvent(new Event('scalify:sent')) }
+      if (data.success) {
+        setSent(true); window.dispatchEvent(new Event('scalify:sent'))
+        // Conversion : succès serveur confirmé (pas au clic). Aucune donnée personnelle.
+        window.dataLayer = window.dataLayer || []
+        window.dataLayer.push({ event: 'generate_lead', event_id: eventId, form_name: 'audit_gratuit' })
+      }
       else setError(lang === 'en' ? "Couldn't send — please retry." : "Envoi impossible — réessaie.")
     } catch (_) {
       setError(lang === 'en' ? "Couldn't send — please retry." : "Envoi impossible — réessaie.")
