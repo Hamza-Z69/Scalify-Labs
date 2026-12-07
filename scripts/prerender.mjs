@@ -37,15 +37,30 @@ function serve() {
   }).listen(PORT)
 }
 
-async function main() {
-  let puppeteer
-  try { puppeteer = (await import('puppeteer')).default }
-  catch { console.warn('[prerender] puppeteer indisponible — pré-rendu ignoré (SPA servie telle quelle).'); return }
+// Vercel/CI : Chromium serverless (@sparticuz, pas de libs système requises).
+// Local : puppeteer complet (avec son propre Chromium).
+async function launchBrowser() {
+  const onServer = !!(process.env.VERCEL || process.env.CI)
+  if (onServer) {
+    try {
+      const chromium = (await import('@sparticuz/chromium')).default
+      const puppeteer = (await import('puppeteer-core')).default
+      return await puppeteer.launch({
+        args: [...chromium.args, '--no-sandbox', '--disable-dev-shm-usage'],
+        executablePath: await chromium.executablePath(),
+        headless: true,
+      })
+    } catch (e) { console.warn('[prerender] @sparticuz/chromium KO, fallback puppeteer :', e.message) }
+  }
+  const puppeteer = (await import('puppeteer')).default
+  return await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--disable-dev-shm-usage'] })
+}
 
+async function main() {
   const server = serve()
   let browser
   try {
-    browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--disable-dev-shm-usage'] })
+    browser = await launchBrowser()
     const page = await browser.newPage()
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
     // On n'a pas besoin des médias lourds ni de GTM pour capturer le texte.
