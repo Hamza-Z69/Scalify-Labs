@@ -22,6 +22,8 @@
 .htun__plane {
   transform: translateY(calc(var(--ty, 0) * 1px)); transform-style: preserve-3d;
   text-align: center;
+  /* Élément <h1> : neutralise les défauts UA pour un rendu identique */
+  font-size: inherit; font-weight: inherit;
 }
 .htun__line {
   font-family: 'Anton', sans-serif; text-transform: uppercase;

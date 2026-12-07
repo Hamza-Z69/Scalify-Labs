@@ -1,6 +1,14 @@
 {
   "framework": "vite",
-  "buildCommand": "vite build",
+  "buildCommand": "vite build && node scripts/prerender.mjs",
   "outputDirectory": "dist",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.scalify-labs.com" }],
+      "destination": "https://scalify-labs.com/:path*",
+      "permanent": true
+    }
+  ]
 }

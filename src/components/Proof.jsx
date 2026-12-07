@@ -17,10 +17,10 @@ function Scramble({ value, run }) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const chars = value.split('')
     const digitPos = chars.map((c, i) => (/\d/.test(c) ? i : -1)).filter(i => i >= 0)
-    const zeros = chars.map(c => (/\d/.test(c) ? '0' : c)).join('')
-    if (!run) { el.textContent = zeros; return }
+    // Valeur réelle comme base : présente dans le HTML (SEO / pré-rendu / sans-JS),
+    // l'animation de scramble part de cette valeur au scroll.
+    if (!run) { el.textContent = value; return }
     if (reduce || !digitPos.length) { el.textContent = value; return }
-    el.textContent = zeros
     const STEP = 42, DUR = 850
     let elapsed = 0
     const iv = setInterval(() => {

@@ -63,11 +63,11 @@ export default function HeroTunnel({ start = true }) {
 
       <div className="htun__stage">
         <div className="htun__tilt">
-          <div className="htun__plane" ref={plane}>
+          <h1 className="htun__plane" ref={plane}>
             {words.map((w, i) => (
               <div key={i} className={`htun__line ${i === accentIdx ? 'accent' : ''}`}>{w}</div>
             ))}
-          </div>
+          </h1>
         </div>
       </div>
 
