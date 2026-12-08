@@ -56,21 +56,22 @@
 .mascot__menu-ck { display: flex; width: 100%; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; color: var(--fg); font-family: var(--font-sans); font-size: 14px; text-align: left; border-top: 1px solid var(--rule); margin-top: 4px; transition: background 0.15s var(--ease); }
 .mascot__menu-ck:hover { background: color-mix(in oklab, var(--accent), transparent 86%); }
 
-/* Cookies — porté par la mascotte */
-.mascot__cookie {
-  position: absolute; bottom: calc(100% + 10px); right: 0; width: 264px; text-align: left;
-  background: var(--panel); border: 1px solid var(--rule); border-radius: 16px; padding: 16px;
+/* Bannière cookies — élément fixe, hors du wrapper transformé de la mascotte */
+.cookiebar {
+  position: fixed; right: 20px; bottom: 20px; z-index: 95; width: 300px; max-width: calc(100vw - 32px);
+  text-align: left; background: var(--panel); border: 1px solid var(--rule); border-radius: 16px; padding: 16px 18px;
   box-shadow: 0 22px 48px -16px rgba(0,0,0,0.6); transform-origin: bottom right; animation: mascpop 0.3s var(--ease);
 }
-.mascot__cookie-q { font-family: var(--font-sans); font-weight: 600; font-size: 15px; color: var(--fg); margin-bottom: 6px; }
-.mascot__cookie-txt { font-size: 12.5px; line-height: 1.5; color: var(--muted); margin-bottom: 14px; }
-.mascot__cookie-link { color: var(--accent); text-decoration: underline; }
-.mascot__cookie-btns { display: flex; gap: 8px; }
-.mascot__cookie-ok, .mascot__cookie-no { flex: 1; padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; transition: transform 0.12s var(--ease), background 0.2s var(--ease); }
-.mascot__cookie-ok { background: var(--accent); color: #160d05; }
-.mascot__cookie-ok:hover { transform: translateY(-2px); }
-.mascot__cookie-no { background: color-mix(in oklab, var(--fg), transparent 92%); border: 1px solid var(--rule); color: var(--fg); }
-.mascot__cookie-no:hover { background: color-mix(in oklab, var(--fg), transparent 86%); }
+.cookiebar__text { margin: 0 0 14px; }
+.cookiebar__q { display: block; font-family: var(--font-sans); font-weight: 600; font-size: 15px; color: var(--fg); margin-bottom: 6px; }
+.cookiebar__long { font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.cookiebar__link { color: var(--accent); text-decoration: underline; }
+.cookiebar__btns { display: flex; gap: 8px; }
+.cookiebar__ok, .cookiebar__no { flex: 1; padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; transition: transform 0.12s var(--ease), background 0.2s var(--ease); }
+.cookiebar__ok { background: var(--accent); color: #160d05; }
+.cookiebar__ok:hover { transform: translateY(-2px); }
+.cookiebar__no { background: color-mix(in oklab, var(--fg), transparent 92%); border: 1px solid var(--rule); color: var(--fg); }
+.cookiebar__no:hover { background: color-mix(in oklab, var(--fg), transparent 86%); }
 
 /* Confettis */
 .mascot__confetti { position: absolute; left: 50%; top: 20%; pointer-events: none; z-index: 2; }
@@ -79,13 +80,18 @@
 @keyframes mascconf { 0% { opacity: 1; transform: translate(0,0) scale(0.5); } 100% { opacity: 0; transform: translate(calc((var(--i) - 3) * 26px), -46px) scale(1.1) rotate(180deg); } }
 
 @media (max-width: 640px) {
-  .mascot, .mascot__fox { width: 54px; height: 54px; }
-  .mascot__img { width: 54px; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.4)) saturate(1.55) brightness(1.05) sepia(0.14) hue-rotate(-6deg); }
-  .mascot__bubble { font-size: 11px; max-width: 150px; white-space: normal; }
-  .mascot__cookie { width: min(196px, 66vw); padding: 12px; }
-  .mascot__cookie-q { font-size: 13px; margin-bottom: 4px; }
-  .mascot__cookie-txt { font-size: 11px; line-height: 1.45; margin-bottom: 10px; }
-  .mascot__cookie-btns { gap: 6px; }
-  .mascot__cookie-ok, .mascot__cookie-no { padding: 8px 8px; font-size: 12px; }
+  /* Mascotte flottante masquée sur mobile — n'empiète plus sur le contenu / les CTA */
+  .mascot { display: none; }
+  /* Bannière cookies = barre compacte fixée en bas, sans recouvrir les boutons principaux */
+  .cookiebar {
+    right: 0; left: 0; bottom: 0; width: 100%; max-width: none; border-radius: 14px 14px 0 0;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    display: flex; align-items: center; gap: 12px; box-shadow: 0 -10px 30px rgba(0,0,0,0.5);
+  }
+  .cookiebar__text { margin: 0; flex: 1; min-width: 0; }
+  .cookiebar__q { font-size: 13px; margin-bottom: 0; }
+  .cookiebar__long { display: none; }   /* texte court sur mobile */
+  .cookiebar__btns { flex: 0 0 auto; gap: 8px; }
+  .cookiebar__ok, .cookiebar__no { flex: 0 0 auto; padding: 9px 14px; font-size: 12.5px; white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) { .mascot__img { animation: none !important; } }

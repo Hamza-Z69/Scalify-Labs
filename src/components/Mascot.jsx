@@ -97,6 +97,8 @@ export default function Mascot() {
   }, [])
   const chooseCookie = (val) => {
     try { localStorage.setItem('scalify-consent', val) } catch (_) {}
+    // Consentement → dataLayer (GTM Consent Mode) ; val = 'accepted' | 'refused'
+    try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'cookie_consent', consent_status: val }) } catch (_) {}
     setCookie(false)
     if (val === 'accepted') { setPose('celebrate'); setConfetti(true); setTimeout(() => setConfetti(false), 1400); setTimeout(() => setPose('idle'), 2000) }
     // Hook analytics : charger le tracking ici uniquement si val === 'accepted'
@@ -142,17 +144,20 @@ export default function Mascot() {
   const goTo = (id) => { setMenu(false); scrollTo('#' + id) }
 
   return (
-    <div className={`mascot ${entered ? 'is-in' : ''}`} ref={wrap}>
+    <>
       {cookie && (
-        <div className="mascot__cookie">
-          <div className="mascot__cookie-q">{t.mascot.cookie.q}</div>
-          <p className="mascot__cookie-txt">{t.mascot.cookie.txt} <a className="mascot__cookie-link" href="/confidentialite" target="_blank" rel="noopener">{lang === 'en' ? 'Learn more' : 'En savoir plus'}</a></p>
-          <div className="mascot__cookie-btns">
-            <button className="mascot__cookie-ok" onClick={() => chooseCookie('accepted')}>{t.mascot.cookie.accept}</button>
-            <button className="mascot__cookie-no" onClick={() => chooseCookie('refused')}>{t.mascot.cookie.refuse}</button>
+        <div className="cookiebar" role="dialog" aria-label="Consentement cookies">
+          <p className="cookiebar__text">
+            <b className="cookiebar__q">{t.mascot.cookie.q}</b>
+            <span className="cookiebar__long">{t.mascot.cookie.txt} <a className="cookiebar__link" href="/confidentialite" target="_blank" rel="noopener">{lang === 'en' ? 'Learn more' : 'En savoir plus'}</a></span>
+          </p>
+          <div className="cookiebar__btns">
+            <button className="cookiebar__ok" onClick={() => chooseCookie('accepted')}>{t.mascot.cookie.accept}</button>
+            <button className="cookiebar__no" onClick={() => chooseCookie('refused')}>{t.mascot.cookie.refuse}</button>
           </div>
         </div>
       )}
+      <div className={`mascot ${entered ? 'is-in' : ''}`} ref={wrap}>
       {menu && (
         <div className="mascot__menu">
           {[['top', 'Haut'], ['preuve', 'Résultats'], ['secteurs', 'Pour qui'], ['contact', 'Audit gratuit']].map(([id, lb], i) => (
@@ -166,8 +171,9 @@ export default function Mascot() {
       <button className={`mascot__fox pose-${pose} ${sec === 'work' && pose === 'idle' ? 'is-hint' : ''}`} onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={onUp} aria-label="Mascotte">
         {confetti && <span className="mascot__confetti">{'✦●✦●✦●'.split('').map((c, i) => <i key={i} style={{ '--i': i }}>{c}</i>)}</span>}
         <span className="mascot__zzz">z</span>
-        <img className="mascot__img" src="/kurama.png" alt="Mascotte" draggable="false" />
+        <img className="mascot__img" src="/kurama.webp" alt="Mascotte" draggable="false" />
       </button>
-    </div>
+      </div>
+    </>
   )
 }

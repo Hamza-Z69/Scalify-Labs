@@ -6,19 +6,23 @@ import './Clients.css'
 function Reel({ it }) {
   const wrap = useRef(null)
   const vid = useRef(null)
+  const poster = it.src.replace('.mp4', '.jpg')
   useEffect(() => {
     const el = wrap.current, v = vid.current
     if (!el || !v) return
-    v.play().catch(() => {})
+    // La source n'est affectée que lorsque le reel est visible → rien n'est téléchargé
+    // à l'arrivée. Les copies du carrousel partagent la même URL (cache navigateur),
+    // donc chaque vidéo n'est téléchargée qu'une fois.
+    const load = () => { if (!v.getAttribute('src')) { v.setAttribute('src', it.src); v.load?.() } }
     const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) v.play().catch(() => {}); else v.pause()
+      if (e.isIntersecting) { load(); v.play().catch(() => {}) } else v.pause()
     }, { threshold: 0.1 })
     io.observe(el)
     return () => io.disconnect()
-  }, [])
+  }, [it.src])
   return (
     <article className="reel" ref={wrap}>
-      <div className="reel__media"><video ref={vid} src={it.src} muted loop playsInline autoPlay preload="metadata" /></div>
+      <div className="reel__media"><video ref={vid} muted loop playsInline preload="none" poster={poster} /></div>
       <div className="reel__info">
         <span className="reel__metric">{it.metric}</span>
         <span className="reel__sector">{it.sector}</span>

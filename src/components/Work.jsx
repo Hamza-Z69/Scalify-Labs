@@ -21,7 +21,7 @@ function WorkCard({ it, i }) {
   return (
     <article className={`work__card ${it.portrait ? 'work__card--portrait' : ''}`} ref={card} data-cursor="Voir">
       <div className="work__index">{String(i + 1).padStart(2, '0')}</div>
-      <div className="work__media"><video ref={vid} muted loop playsInline preload="auto" poster={poster} /><span className="work__scan" /></div>
+      <div className="work__media"><video ref={vid} muted loop playsInline preload="none" poster={poster} /><span className="work__scan" /></div>
       <div className="work__meta">
         <span className="work__meta-l">
           <span className="work__label">{it.label}</span>
