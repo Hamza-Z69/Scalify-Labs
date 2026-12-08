@@ -25,8 +25,6 @@ function Reel({ it }) {
       <div className="reel__media"><video ref={vid} muted loop playsInline preload="none" poster={poster} /></div>
       <div className="reel__info">
         <span className="reel__name">{it.name}</span>
-        <span className="reel__sector">{it.sector}</span>
-        {it.metric && <span className="reel__metric">{it.metric}</span>}
       </div>
     </article>
   )
@@ -102,7 +100,6 @@ export default function Clients() {
           {[...rowB, ...rowB].map((it, i) => <Reel key={'b' + i} it={it} />)}
         </div>
       </div>
-      {t.clients.note && <p className="clients__note">{t.clients.note}</p>}
     </section>
   )
 }
