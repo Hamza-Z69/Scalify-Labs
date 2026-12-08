@@ -46,6 +46,9 @@ async function main() {
   try {
     const page = await browser.newPage()
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
+    // Consentement posé uniquement pour le snapshot → la bannière cookies n'est pas
+    // figée dans le HTML pré-rendu (évite un flash pour les visiteurs déjà consentants).
+    await page.evaluateOnNewDocument(() => { try { localStorage.setItem('scalify-consent', 'accepted') } catch (e) {} })
     await page.setRequestInterception(true)
     page.on('request', (r) => { (/googletagmanager\.com|\.mp4($|\?)/.test(r.url())) ? r.abort() : r.continue() })
     await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'domcontentloaded', timeout: 45000 })

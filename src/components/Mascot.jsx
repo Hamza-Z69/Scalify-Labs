@@ -89,11 +89,12 @@ export default function Mascot() {
     return () => { clearTimeout(o); clearTimeout(c) }
   }, [sec])
 
-  // Consentement cookies (1re visite) — présenté par la mascotte
+  // Consentement cookies (1re visite) — proposé dès l'arrivée, persiste jusqu'à la décision
+  // (Accepter / Refuser) : aucune auto-fermeture ni bouton « fermer ».
   useEffect(() => {
     let stored = null
     try { stored = localStorage.getItem('scalify-consent') } catch (_) {}
-    if (!stored) { const tmo = setTimeout(() => setCookie(true), 2200); return () => clearTimeout(tmo) }
+    if (!stored) setCookie(true)
   }, [])
   const chooseCookie = (val) => {
     try { localStorage.setItem('scalify-consent', val) } catch (_) {}
