@@ -24,8 +24,9 @@ function Reel({ it }) {
     <article className="reel" ref={wrap}>
       <div className="reel__media"><video ref={vid} muted loop playsInline preload="none" poster={poster} /></div>
       <div className="reel__info">
-        <span className="reel__metric">{it.metric}</span>
+        <span className="reel__name">{it.name}</span>
         <span className="reel__sector">{it.sector}</span>
+        {it.metric && <span className="reel__metric">{it.metric}</span>}
       </div>
     </article>
   )
