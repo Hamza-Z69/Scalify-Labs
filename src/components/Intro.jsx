@@ -49,13 +49,21 @@ export default function Intro() {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const ctx = gsap.context(() => {
       const st = el.querySelector('.intro__statement')
+      const portal = el.querySelector('.intro__portal')
       if (!reduce) {
         gsap.set(st, { y: 40, opacity: 0 })
+        // « 2 en 1 » : le portail orange de la plongée s'ouvre (iris) et révèle ce bandeau.
+        if (portal) {
+          gsap.fromTo(portal, { '--iris': 0 }, {
+            '--iris': 165, ease: 'none',
+            scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 28%', scrub: true },
+          })
+        }
         ScrollTrigger.create({
           trigger: st, start: 'top 74%', once: true,
           onEnter: () => { gsap.to(st, { y: 0, opacity: 1, duration: 1, ease: 'power3.out' }); el.classList.add('is-in') },
         })
-      } else { el.classList.add('is-in') }
+      } else { el.classList.add('is-in'); if (portal) portal.style.display = 'none' }
     }, el)
     return () => ctx.revert()
   }, [t])
@@ -64,6 +72,7 @@ export default function Intro() {
     <section id="presentation" className="intro" ref={root}>
       <MeshCanvas intensity={0.7} bgVar="--bg" lineVar="--accent" />
       <div className="intro__veil" />
+      <div className="intro__portal" aria-hidden />
 
       <div className="intro__logos intro__logos--top"><LogoMarquee /></div>
 

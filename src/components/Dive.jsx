@@ -3,8 +3,9 @@ import './Dive.css'
 
 /**
  * Plongée hero — séquence sticky (~150vh) pilotée par le scroll.
- * Le point orange grossit en portail pendant que des traits radiaux filent
- * vers le spectateur (tunnel « vitesse lumière », canvas 2D).
+ * Le point orange grossit en portail pendant que des traits radiaux filent vers
+ * le spectateur (tunnel « vitesse lumière », canvas 2D). En sortie, le portail
+ * orange est « ouvert » par la section Présentation juste en dessous (iris).
  * Gardes : prefers-reduced-motion et mobile (<768px) → version statique.
  */
 export default function Dive() {
@@ -29,7 +30,6 @@ export default function Dive() {
     resize()
     window.addEventListener('resize', resize)
 
-    // Traits radiaux (r = position normalisée 0→1 depuis le centre)
     const N = 190
     const streaks = Array.from({ length: N }, () => ({
       a: Math.random() * Math.PI * 2,
@@ -57,7 +57,6 @@ export default function Dive() {
       const p = getProgress()
       const cx = w / 2, cy = h / 2
       const maxR = Math.hypot(w, h) / 2
-      // léger fondu (trainée) plutôt qu'un clear net → sensation de vitesse
       ctx.fillStyle = 'rgba(14,10,6,0.28)'
       ctx.fillRect(0, 0, w, h)
       ctx.lineCap = 'round'
@@ -70,18 +69,15 @@ export default function Dive() {
         const x0 = cx + Math.cos(s.a) * r0, y0 = cy + Math.sin(s.a) * r0
         const x1 = cx + Math.cos(s.a) * r1, y1 = cy + Math.sin(s.a) * r1
         const alpha = Math.min(0.85, 0.08 + s.r * 0.7) * (0.35 + p)
-        // alternance orange / crème (charte)
-        ctx.strokeStyle = (s.sp > 1.2)
-          ? `rgba(243,237,226,${alpha * 0.7})`
-          : `rgba(231,125,60,${alpha})`
+        ctx.strokeStyle = (s.sp > 1.2) ? `rgba(243,237,226,${alpha * 0.7})` : `rgba(231,125,60,${alpha})`
         ctx.lineWidth = 1 + s.r * 2.4
         ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke()
       }
-      // Point central → portail (grossit avec le scroll)
-      const pr = 10 + p * p * maxR * 1.35
+      // Portail central qui remplit l'écran en fin de plongée
+      const pr = 10 + p * p * maxR * 1.7
       const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, pr)
-      g.addColorStop(0, 'rgba(255,190,130,1)')
-      g.addColorStop(0.55, `rgba(231,125,60,${0.85})`)
+      g.addColorStop(0, 'rgba(255,196,138,1)')
+      g.addColorStop(0.55, 'rgba(231,125,60,0.92)')
       g.addColorStop(1, 'rgba(231,125,60,0)')
       ctx.fillStyle = g
       ctx.beginPath(); ctx.arc(cx, cy, pr, 0, Math.PI * 2); ctx.fill()

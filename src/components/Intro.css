@@ -75,3 +75,14 @@
   .intro__bigword { font-size: clamp(84px, 25vw, 150px); }
   .intro__bigtype { padding-bottom: 30px; }
 }
+
+/* Portail de la plongée — iris orange qui s'ouvre et révèle le bandeau Présentation */
+.intro__portal {
+  position: absolute; inset: 0; z-index: 6; pointer-events: none;
+  background: radial-gradient(circle at 50% 42%,
+    transparent calc(var(--iris, 0) * 1%),
+    var(--accent) calc(var(--iris, 0) * 1% + 2%),
+    #d76a2b 100%);
+}
+@media (max-width: 767px) { .intro__portal { display: none; } }
+@media (prefers-reduced-motion: reduce) { .intro__portal { display: none; } }
