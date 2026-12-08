@@ -12,7 +12,6 @@ const META = [
   { m: 'COÛT / ABONNÉ', tag: 'commerces locaux', hi: false },
   { m: 'CONTACTS', tag: 'commerces locaux', hi: true },
   { m: 'COÛT / LEAD', tag: 'commerce local', hi: false },
-  { m: 'CLICS', tag: 'qualifiés · par jour', hi: false },
   { m: 'CANDIDATURES', tag: 'franchisés générées', hi: true },
   { m: 'CPA', tag: 'par candidature', hi: false },
   { m: 'CA', tag: 'e-commerce généré', hi: false },
