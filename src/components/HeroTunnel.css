@@ -53,3 +53,7 @@
   .htun__line { font-size: clamp(44px, 13.5vw, 84px); line-height: 0.98; }
   .htun__bottom { padding-bottom: clamp(56px, 10vh, 84px); }
 }
+
+/* Tunnel de plongée intégré au hero (canvas 2D, dernier tiers du scroll) */
+.htun__tunnel { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+@media (max-width: 767px), (prefers-reduced-motion: reduce) { .htun__tunnel { display: none; } }
