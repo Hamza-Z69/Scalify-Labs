@@ -75,6 +75,7 @@ export default function Proof() {
   const track = useRef(null)
   const bg = useRef(null)
   const rail = useRef(null)
+  const cursor = useRef(null)
   const items = t.proof.items
 
   useEffect(() => {
@@ -87,7 +88,10 @@ export default function Proof() {
         scrollTrigger: {
           trigger: section.current, start: 'top top', end: () => '+=' + dist(),
           pin: true, scrub: 1, anticipatePin: 1, invalidateOnRefresh: true,
-          onUpdate: (self) => { if (rail.current) rail.current.style.transform = `scaleX(${self.progress})` },
+          onUpdate: (self) => {
+            if (rail.current) rail.current.style.transform = `scaleX(${self.progress})`
+            if (cursor.current) cursor.current.style.left = (self.progress * 100).toFixed(2) + '%'
+          },
         },
       })
       const bgTw = gsap.to(bg.current, {
@@ -98,6 +102,34 @@ export default function Proof() {
       return () => { tw.scrollTrigger?.kill(); tw.kill(); bgTw.scrollTrigger?.kill(); bgTw.kill(); clearTimeout(rid) }
     })
     return () => mm.revert()
+  }, [])
+
+  // Animation « de fou » : profondeur 3D de la succession — chaque chiffre grossit et
+  // se redresse au centre, recule/tilte/s'estompe sur les bords (incite à continuer).
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const sec = section.current
+    if (reduce || !sec) return
+    let raf = null, onScreen = false
+    const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen && !raf) raf = requestAnimationFrame(loop) }, { threshold: 0 })
+    io.observe(sec)
+    const loop = () => {
+      if (!onScreen) { raf = null; return }
+      const vw = window.innerWidth
+      sec.querySelectorAll('.proof__panel').forEach((panel) => {
+        const r = panel.getBoundingClientRect()
+        const d = (r.left + r.width / 2 - vw / 2) / vw
+        const ad = Math.min(1, Math.abs(d))
+        const sc = 1 - ad * 0.26
+        const op = 1 - ad * 0.58
+        const ry = Math.max(-16, Math.min(16, -d * 24))
+        panel.style.transform = `perspective(1500px) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(3)})`
+        panel.style.opacity = op.toFixed(3)
+      })
+      raf = requestAnimationFrame(loop)
+    }
+    raf = requestAnimationFrame(loop)
+    return () => { io.disconnect(); if (raf) cancelAnimationFrame(raf) }
   }, [])
 
   return (
@@ -133,7 +165,7 @@ export default function Proof() {
         </div>
       </div>
 
-      <div className="proof__railwrap" aria-hidden><span className="proof__rail" ref={rail} /></div>
+      <div className="proof__railwrap" aria-hidden><span className="proof__rail" ref={rail} /><span className="proof__cursor" ref={cursor} /></div>
     </section>
   )
 }

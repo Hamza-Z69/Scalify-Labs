@@ -42,17 +42,19 @@
 .proof__panel {
   flex: 0 0 auto; position: relative; height: 100%;
   display: flex; flex-direction: column; justify-content: center;
-  min-width: min(58vw, 720px); padding-left: clamp(10px, 2vw, 40px);
+  min-width: min(54vw, 640px); padding-left: clamp(10px, 2vw, 40px); padding-right: clamp(20px, 3vw, 64px);
+  /* profondeur pilotée au scroll (var --d = distance au centre, 0 = centré) */
+  transform: scale(var(--sc, 1)); transition: none; will-change: transform, opacity; opacity: var(--op, 1);
 }
 .proof__ghost {
-  position: absolute; z-index: 0; top: 50%; left: -2vw; transform: translateY(-54%);
-  font-family: 'Anton', sans-serif; font-size: 60vh; line-height: 1; color: var(--accent);
+  position: absolute; z-index: 0; top: 50%; left: -0.5vw; transform: translateY(-54%);
+  font-family: 'Anton', sans-serif; font-size: 42vh; line-height: 1; color: var(--accent);
   opacity: 0.05; pointer-events: none;
 }
 .proof__idx { position: relative; z-index: 1; font-size: 13px; letter-spacing: 0.16em; color: var(--accent); margin-bottom: clamp(14px, 2.4vh, 26px); }
 .proof__num {
   position: relative; z-index: 1;
-  font-size: clamp(92px, 16.5vw, 250px); line-height: 0.82; letter-spacing: -0.045em;
+  font-size: clamp(72px, 12.8vw, 196px); line-height: 0.82; letter-spacing: -0.04em;
   color: var(--cream-fg); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .proof__panel.is-hi .proof__num { color: var(--accent); }
@@ -90,3 +92,11 @@
 
 /* Mention source données (discrète) */
 .proof__note { font-family: var(--font-mono); font-size: 11px; line-height: 1.5; color: var(--muted); margin-top: 16px; max-width: 42ch; opacity: .85; }
+
+/* Curseur orange qui glisse sur le rail (position = progression) */
+.proof__cursor {
+  position: absolute; bottom: -4px; left: 0; width: 11px; height: 11px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 16px 3px color-mix(in oklab, var(--accent), transparent 10%);
+  transform: translateX(-50%); will-change: left; z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) { .proof__cursor { display: none; } .proof__panel { transform: none !important; opacity: 1 !important; } }
