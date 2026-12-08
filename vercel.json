@@ -1,6 +1,6 @@
 {
   "framework": "vite",
-  "buildCommand": "vite build && node scripts/prerender.mjs",
+  "buildCommand": "vite build && node scripts/inject-prerender.mjs",
   "outputDirectory": "dist",
   "cleanUrls": true,
   "redirects": [

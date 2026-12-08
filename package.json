@@ -5,16 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/prerender.mjs",
-    "build:novite": "vite build",
+    "build": "vite build && node scripts/inject-prerender.mjs",
+    "snapshot": "vite build && node scripts/snapshot.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
-    "@sparticuz/chromium": "^131.0.1",
     "gsap": "^3.13.0",
     "lenis": "^1.1.14",
     "ogl": "^1.0.11",
-    "puppeteer-core": "^23.11.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
