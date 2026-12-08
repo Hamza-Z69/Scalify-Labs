@@ -6,6 +6,8 @@ import Loader from './components/Loader.jsx'
 import Nav from './components/Nav.jsx'
 import Hero from './components/Hero.jsx'
 import HeroTunnel from './components/HeroTunnel.jsx'
+import Dive from './components/Dive.jsx'
+import ProgressDot from './components/ProgressDot.jsx'
 import Intro from './components/Intro.jsx'
 import Proof from './components/Proof.jsx'
 import Clients from './components/Clients.jsx'
@@ -28,6 +30,7 @@ export default function App() {
       <Nav />
       <main>
         <HeroTunnel start={loaded} />
+        <Dive />
         <Intro />
         <Work />
         <Proof />
@@ -38,6 +41,7 @@ export default function App() {
       </main>
       <Footer />
       <Mascot />
+      <ProgressDot />
     </StoreProvider>
   )
 }

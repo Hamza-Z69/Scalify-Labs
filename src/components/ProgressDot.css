@@ -1,0 +1,11 @@
+.progdot {
+  position: fixed; right: 14px; top: 0; z-index: 80;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px 1px color-mix(in oklab, var(--accent), transparent 20%);
+  transform: translateY(-50%);
+  transition: top 0.12s linear;
+  pointer-events: none;
+}
+@media (max-width: 767px) { .progdot { right: 8px; } }
+@media (prefers-reduced-motion: reduce) { .progdot { transition: none; } }
