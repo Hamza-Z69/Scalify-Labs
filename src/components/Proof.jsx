@@ -4,9 +4,10 @@ import { gsap, ScrollTrigger, scrollTo } from '../lib/smooth.js'
 import './Proof.css'
 
 const META = [
-  { m: 'BUDGET', tag: 'piloté · 2025', hi: false },
-  { m: 'ROAS', tag: 'médian · 90 j', hi: true },
-  { m: 'CPA', tag: 'comptes repris', hi: false },
+  { m: 'BUDGET', tag: 'Meta + Google · 12 mois', hi: false },
+  { m: 'CANDIDATURES', tag: 'franchisés générées', hi: true },
+  { m: 'RÉSEAUX', tag: 'de franchise', hi: false },
+  { m: 'CPA', tag: 'par candidature', hi: false },
 ]
 
 // Chiffre qui « scramble » à toute vitesse puis se verrouille
@@ -108,6 +109,7 @@ export default function Proof() {
             <div className="kicker">{t.proof.kicker}</div>
             <h2 className="proof__title display">Les chiffres<br /><em className="serif-italic accent">parlent.</em></h2>
             <p className="proof__introsub">Pas de promesses — des résultats mesurés, vérifiables, sur comptes réels.</p>
+            {t.proof.note && <p className="proof__note mono">{t.proof.note}</p>}
           </div>
 
           {items.map((m, i) => (

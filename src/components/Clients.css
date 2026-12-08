@@ -47,3 +47,6 @@
   .reel__metric { font-size: 14px; line-height: 1.1; }
   .reel__sector { font-size: 8.5px; letter-spacing: 0.1em; }
 }
+
+/* Mention source données (discrète) */
+.clients__note { font-family: var(--font-mono); font-size: 11px; line-height: 1.5; color: var(--muted); text-align: center; margin: 26px auto 0; max-width: min(90%, 60ch); padding: 0 var(--pad-x); opacity: .85; }

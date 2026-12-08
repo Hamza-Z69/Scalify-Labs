@@ -87,3 +87,6 @@
   .proof__num { font-size: clamp(76px, 26vw, 150px); }
   .proof__outro { width: 82vw; }
 }
+
+/* Mention source données (discrète) */
+.proof__note { font-family: var(--font-mono); font-size: 11px; line-height: 1.5; color: var(--muted); margin-top: 16px; max-width: 42ch; opacity: .85; }

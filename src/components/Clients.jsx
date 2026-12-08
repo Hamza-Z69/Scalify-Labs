@@ -101,6 +101,7 @@ export default function Clients() {
           {[...rowB, ...rowB].map((it, i) => <Reel key={'b' + i} it={it} />)}
         </div>
       </div>
+      {t.clients.note && <p className="clients__note">{t.clients.note}</p>}
     </section>
   )
 }
