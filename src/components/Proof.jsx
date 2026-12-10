@@ -51,7 +51,7 @@ export default function Proof() {
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const isFlat = window.matchMedia('(max-width: 900px)').matches || reduce
+    const isFlat = reduce
     setFlat(isFlat)
     if (isFlat) return
     const st = ScrollTrigger.create({

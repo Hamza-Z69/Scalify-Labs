@@ -80,8 +80,13 @@
 @keyframes mascconf { 0% { opacity: 1; transform: translate(0,0) scale(0.5); } 100% { opacity: 0; transform: translate(calc((var(--i) - 3) * 26px), -46px) scale(1.1) rotate(180deg); } }
 
 @media (max-width: 640px) {
-  /* Mascotte flottante masquée sur mobile — n'empiète plus sur le contenu / les CTA */
-  .mascot { display: none; }
+  /* Mobile : Kurama reste présent, en plus petit */
+  .mascot__img { transform-origin: bottom right; }
+  .mascot__fox { transform-origin: bottom right; }
+  .mascot { width: 82px; height: 82px; }
+  .mascot__img { width: 66px; margin: 16px 0 0 16px; }
+  .kur__nudge { width: min(250px, calc(100vw - 40px)); }
+  .kur__panel { max-height: calc(100svh - 140px); overflow: auto; }
   /* Bannière cookies = barre compacte fixée en bas, sans recouvrir les boutons principaux */
   .cookiebar {
     right: 0; left: 0; bottom: 0; width: 100%; max-width: none; border-radius: 14px 14px 0 0;

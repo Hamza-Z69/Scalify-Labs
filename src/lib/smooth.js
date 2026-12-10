@@ -3,6 +3,8 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
+// Mobile : la barre d'adresse qui se replie ne doit pas recalculer les épinglages (saccades)
+ScrollTrigger.config({ ignoreMobileResize: true })
 
 let lenis = null
 

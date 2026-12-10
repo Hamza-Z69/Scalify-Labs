@@ -66,7 +66,7 @@ export default function Work() {
   // viewport → effet « intérieur de cylindre » qui défile. Desktop only (mobile = galerie plate).
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const mobile = window.matchMedia('(max-width: 767px)').matches
+    const mobile = false
     const sec = section.current
     if (reduce || mobile || !sec) return
     let raf = null, onScreen = false

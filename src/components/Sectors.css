@@ -62,7 +62,7 @@
 
 /* Liste mobile (nom + image), cachée en desktop */
 .sec__list { display: none; }
-@media (max-width: 900px) {
+@media (prefers-reduced-motion: reduce) {
   .sec__pin { min-height: 0; display: block; }
   .sec__stage { display: none; }
   .sec__list { display: flex; flex-direction: column; gap: 14px; margin-top: 28px; position: relative; z-index: 2; }
@@ -170,7 +170,24 @@
 .idx__count b { color: var(--accent); font-weight: 500; }
 .idx__desc { font-family: var(--font-display); font-size: clamp(18px, 1.5vw, 22px); line-height: 1.2; color: #f3ede2; }
 
-@media (max-width: 900px), (prefers-reduced-motion: reduce) { .idx { display: none; } }
+@media (prefers-reduced-motion: reduce) { .idx { display: none; } }
 
 .sec__pin .sec__head { margin-bottom: 0; }
 .sec__pin .sec__inner { gap: clamp(18px, 3vh, 40px); padding-top: clamp(70px, 9vh, 100px); }
+
+/* ---- Mobile : même index typographique, carte image au-dessus ---- */
+@media (max-width: 900px) {
+  .sec__pin { height: 100svh; min-height: 0; }
+  .sec__pin .sec__inner { padding-top: 76px; gap: 14px; }
+  .sec__head { grid-template-columns: 1fr; gap: 10px; margin: 0; }
+  .sec__title { font-size: clamp(30px, 8.6vw, 42px); margin-top: 10px; }
+  .sec__notlisted { display: none; }
+  .idx { --rh: clamp(44px, 7.4vh, 64px); grid-template-columns: 1fr; gap: 14px; }
+  .idx__card { order: -1; aspect-ratio: auto; height: 24svh; width: 100%; }
+  .idx__view { height: calc(var(--rh) * 4.2); }
+  .idx__n { width: 2em; font-size: 10px; }
+  .idx__name { font-size: min(calc(var(--rh) * .84), 7.4vw); }
+  .idx__meta { left: 14px; right: 14px; bottom: 10px; }
+  .idx__desc { font-size: 16px; }
+}
+@media (max-width: 900px) { .idx__card { height: 20svh; } .idx__view { height: calc(var(--rh) * 3.8); } }

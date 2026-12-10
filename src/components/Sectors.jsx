@@ -47,7 +47,7 @@ export default function Sectors() {
     const n = rows.length
     if (!n) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const flat = window.matchMedia('(max-width: 900px)').matches || reduce
+    const flat = reduce
     if (flat) return
     let last = -1
     const update = (p) => {

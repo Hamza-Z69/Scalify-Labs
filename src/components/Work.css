@@ -67,7 +67,7 @@
 }
 
 /* Mobile & reduced-motion : pas de cylindre 3D — galerie plate, lisible, swipeable */
-@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) {
   .work__viewport { perspective: none; }
   .work__card { transform: none !important; opacity: 1 !important; }
 }

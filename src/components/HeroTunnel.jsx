@@ -76,14 +76,15 @@ export default function HeroTunnel({ start = true }) {
       return () => { tl.scrollTrigger?.kill(); tl.kill() }
     }
     mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', buildDive(300, -320))
-    mm.add('(max-width: 767px), (prefers-reduced-motion: reduce)', buildSimple(10, -280))
+    mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', buildDive(120, -200))
+    mm.add('(prefers-reduced-motion: reduce)', buildSimple(10, -280))
     return () => mm.revert()
   }, [])
 
   // Tunnel + portail (canvas) + révélation du statement — pilotés par la progression
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const mobile = window.matchMedia('(max-width: 767px)').matches
+    const mobile = false
     const canvas = canvasRef.current, section = root.current
     const clamp01 = (x) => Math.max(0, Math.min(1, x))
     if (reduce || mobile) { if (stmtRef.current) { stmtRef.current.style.opacity = 1; stmtRef.current.style.transform = 'none' } return }

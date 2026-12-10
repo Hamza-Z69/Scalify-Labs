@@ -68,7 +68,7 @@ export default function Studio() {
     const el = root.current, d = dev.current, sc = scene.current
     if (!el || !d || !sc) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const flat = window.matchMedia('(max-width: 900px)').matches || reduce
+    const flat = reduce
     if (flat) { el.classList.add('is-flat'); return }
 
     const q = (sel) => d.querySelectorAll(sel)

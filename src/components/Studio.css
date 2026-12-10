@@ -98,7 +98,28 @@
 .stu__flat .stu__dev--app { width: 62%; aspect-ratio: 9 / 16; margin: 0 auto; border-radius: 28px; }
 .stu__flat .stu__dev--app .stu__url { display: none; }
 @media (max-width: 900px) {
-  .stu__grid { grid-template-columns: 1fr; }
+  .stu__pin { height: 100svh; min-height: 0; padding: 70px 20px calc(18px + env(safe-area-inset-bottom)); justify-content: flex-start; }
+  .stu__grid { grid-template-columns: 1fr; gap: 12px; }
   .stu__bgword { display: none; }
+  .stu__r { order: -1; height: 38svh; }
+  .stu__title { font-size: clamp(26px, 7.4vw, 36px); margin: 8px 0 4px; }
+  .stu__sub { display: none; }
+  .stu__steps { margin: 6px 0 12px; }
+  .stu__step { padding: 8px 0; grid-template-columns: 28px 1fr; gap: 8px; }
+  .stu__step-n { font-size: 19px; }
+  .stu__step.is-active .stu__step-d { font-size: 13px; }
+  .stu__bar { height: 26px; }
+  .stu__s { gap: 4%; padding: 4% 4.5%; }
+  .stu__hero-t i { height: 10px; } .stu__pill { width: 70px; height: 18px; }
+  .stu__card span { height: 22px; } .stu__card { padding: 6px; gap: 5px; }
+  .stu__nav b { width: 44px; height: 14px; } .stu__logo { width: 14px; height: 14px; }
+  .stu__row { grid-template-columns: 28px 1fr 14px; padding: 6px; } .stu__thumb { width: 28px; height: 28px; }
+  .stu__s--app { padding: 10px 10px 0; gap: 8px; }
+  .stu__fab { width: 30px; height: 30px; font-size: 16px; bottom: 46px; right: 10px; }
+  .stu__side { width: 30px; gap: 9px; padding: 10px 0; } .stu__side i { width: 12px; height: 12px; }
+  .stu__kpi { padding: 6px; gap: 5px; } .stu__kpi-v { height: 12px; }
+  .stu__pipe { padding: 5px; gap: 4px; } .stu__deal { padding: 4px; gap: 3px; }
+  .stu__chart { padding: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .stu__bgword span { animation: none; } }
+@media (max-width: 900px) { .stu__step.is-active .stu__step-tags { display: none; } .stu__r { height: 34svh; } }

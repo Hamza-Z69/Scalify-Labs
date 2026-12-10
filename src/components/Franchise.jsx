@@ -33,7 +33,7 @@ export default function Franchise() {
     const el = root.current, s = svg.current
     if (!el || !s) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const flat = window.matchMedia('(max-width: 900px)').matches || reduce
+    const flat = reduce
     const outline = s.querySelectorAll('.frx__land')
     const dots = s.querySelectorAll('.frx__pt')
     const lines = s.querySelectorAll('.frx__ln')

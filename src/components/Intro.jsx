@@ -49,7 +49,7 @@ export default function Intro() {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     // Sur desktop, le hero fait émerger ce même texte puis le fond en sortie : la Présentation
     // doit donc l'afficher DÉJÀ en place à la libération du pin (relais sans vide ni re-fade).
-    const handoff = window.matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)').matches
+    const handoff = window.matchMedia('(prefers-reduced-motion: no-preference)').matches
     const ctx = gsap.context(() => {
       const st = el.querySelector('.intro__statement')
       if (handoff) {
