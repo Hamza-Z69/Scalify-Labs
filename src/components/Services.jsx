@@ -18,8 +18,6 @@ export default function Services() {
   const rail = useRef(null)
   const vids = useRef([])
   const [active, setActive] = useState(0)
-  const cta = useMagnetic(0.3)
-  const bandRef = useReveal({ y: 34, stagger: 0.1 })
   const pillars = t.services.pillars
   const [tPre, tAccent] = t.services.title
 
@@ -79,40 +77,6 @@ export default function Services() {
         <div className="svc__railwrap" aria-hidden><span className="svc__rail" ref={rail} /></div>
       </div>
 
-      <div className="svc__cta" ref={bandRef}>
-        <div className="svc__cta-bg" aria-hidden>
-          <div className="svc__cta-bgtrack">
-            {[0, 1].map((g) => (
-              <span className="svc__cta-word" key={g}>SUR-MESURE&nbsp;·&nbsp;DEVIS&nbsp;·&nbsp;SUR-MESURE&nbsp;·&nbsp;DEVIS&nbsp;·&nbsp;SUR-MESURE&nbsp;·&nbsp;DEVIS&nbsp;·&nbsp;</span>
-            ))}
-          </div>
-        </div>
-        <div className="wrap svc__cta-inner">
-          <div className="svc__cta-head">
-            <div className="svc__cta-l" data-reveal>
-              <div className="kicker">{t.services.band.kicker}</div>
-              <h3 className="svc__cta-title display">
-                {t.services.band.title_pre}<em className="serif-italic accent">{t.services.band.title_accent}</em>
-              </h3>
-            </div>
-            <a ref={cta} href="#contact" onClick={(e) => { e.preventDefault(); scrollTo('#contact') }} className="btn btn--primary svc__cta-btn" data-cursor data-reveal>
-              {t.services.band.cta} <span className="btn__arrow">→</span>
-            </a>
-          </div>
-          <div className="svc__svc-grid" data-reveal>
-            {t.services.band.items.map((x) => (
-              <a key={x.i} href="#contact" onClick={(e) => { e.preventDefault(); scrollTo('#contact') }} className="svc__svc-card" data-cursor>
-                <span className="svc__svc-ic"><DevIcon name={x.i} /></span>
-                <span className="svc__svc-txt">
-                  <span className="svc__svc-name">{x.n}</span>
-                  <span className="svc__svc-desc">{(SVC_DESC[lang] || SVC_DESC.fr)[x.i]}</span>
-                </span>
-                <span className="svc__svc-arrow">→</span>
-              </a>
-            ))}
-          </div>
-        </div>
-      </div>
     </section>
   )
 }

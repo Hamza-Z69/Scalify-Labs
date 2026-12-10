@@ -23,7 +23,6 @@ const SECTOR_IMG = [
 export default function Sectors() {
   const { t } = useStore()
   const ref = useReveal({ y: 32, stagger: 0.1 })
-  const cta = useMagnetic(0.3)
   const stage = useRef(null)
   const tube = useRef(null)
   const card = useRef(null)
@@ -146,33 +145,6 @@ export default function Sectors() {
         ))}
       </div>
 
-      {/* Bande Franchise */}
-      <div className="wrap">
-        <div className="fr__band" data-reveal>
-          <span className="fr__netbg" aria-hidden />
-          <div className="fr__band-l">
-            <div className="fr__tag"><span className="fr__pulse" />{t.franchise.tag}</div>
-            <h3 className="fr__title display">{t.franchise.title}</h3>
-            <p className="fr__desc">{t.franchise.desc}</p>
-            <a ref={cta} href="#contact" onClick={(e) => { e.preventDefault(); scrollTo('#contact') }} className="btn btn--primary fr__cta" data-cursor>
-              {t.franchise.cta} <span className="btn__arrow">→</span>
-            </a>
-          </div>
-          <div className="fr__engines">
-            {t.franchise.engines.map((e, i) => (
-              <article className="fr__engine" key={i}>
-                <div className="fr__engine-top">
-                  <span className="fr__engine-num display">0{i + 1}</span>
-                  <span className="fr__engine-label">{e.label}</span>
-                </div>
-                <div className="fr__engine-name display">{e.name}</div>
-                <p className="fr__engine-desc">{e.desc}</p>
-                <div className="fr__engine-metric">{e.metric}</div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </div>
     </section>
   )
 }

@@ -14,6 +14,8 @@ import Services from './components/Services.jsx'
 import Work from './components/Work.jsx'
 import Method from './components/Method.jsx'
 import Sectors from './components/Sectors.jsx'
+import Franchise from './components/Franchise.jsx'
+import Studio from './components/Studio.jsx'
 import Footer from './components/Footer.jsx'
 import Mascot from './components/Mascot.jsx'
 
@@ -34,8 +36,10 @@ export default function App() {
         <Proof />
         <Clients />
         <Services />
+        <Studio />
         <Method />
         <Sectors />
+        <Franchise />
       </main>
       <Footer />
       <Mascot />

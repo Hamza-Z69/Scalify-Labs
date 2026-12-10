@@ -1,0 +1,71 @@
+/* ===== Réseaux de franchise : carte de France scroll-driven ===== */
+.frx { position: relative; background: var(--bg); color: var(--fg); }
+.frx__pin { position: relative; height: 100vh; min-height: 640px; display: flex; align-items: center; overflow: hidden; padding: clamp(76px, 9vh, 110px) var(--pad-x) clamp(28px, 4vh, 48px); }
+.frx__glow { position: absolute; right: -10vw; top: 50%; width: 70vw; height: 70vw; transform: translateY(-50%); background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%); pointer-events: none; }
+.frx__grid { position: relative; display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: clamp(32px, 5vw, 90px); align-items: center; }
+
+.frx__tag { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 999px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+.frx__pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 var(--accent); animation: frxPulse 1.8s ease-out infinite; }
+@keyframes frxPulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
+
+.frx__title { font-size: clamp(34px, min(4vw, 6.4vh), 64px); line-height: 0.98; letter-spacing: -0.02em; margin: 18px 0 14px; }
+.frx__desc { max-width: 46ch; color: var(--muted); font-size: clamp(15px, 1.1vw, 17px); line-height: 1.6; }
+
+.frx__engines { display: grid; gap: 8px; margin: clamp(16px, 2.6vh, 28px) 0 clamp(16px, 2.6vh, 26px); }
+.frx__eng { position: relative; display: grid; grid-template-columns: 92px 1fr; column-gap: 18px; row-gap: 4px; padding: 12px 16px 14px; border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; transition: border-color .5s var(--ease), background .5s var(--ease), opacity .5s var(--ease); opacity: .5; }
+.frx__eng.is-active { opacity: 1; border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.frx__eng-k { grid-row: span 2; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); padding-top: 3px; }
+.frx__eng-n { font-family: var(--font-display); font-size: clamp(20px, 1.6vw, 25px); line-height: 1.1; }
+.frx__eng-d { font-size: 14px; color: var(--muted); line-height: 1.5; }
+.frx__eng-bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 1.2s var(--ease); }
+.frx__eng.is-active .frx__eng-bar { transform: scaleX(1); }
+
+.frx__stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: clamp(20px, 3vw, 44px); margin-bottom: clamp(16px, 2.6vh, 28px); }
+.frx__stat { display: flex; flex-direction: column; gap: 6px; }
+.frx__stat-v { font-family: 'Anton', sans-serif; font-size: clamp(30px, 3vw, 46px); line-height: 1; letter-spacing: .01em; color: var(--fg); font-variant-numeric: tabular-nums; }
+.frx__stat:nth-child(2) .frx__stat-v { color: var(--accent); }
+.frx__stat-l { font-size: 12.5px; color: var(--muted); max-width: 16ch; line-height: 1.35; }
+
+/* --- Carte --- */
+.frx__r { position: relative; aspect-ratio: 1 / 1; height: min(72vh, 100%); max-width: 100%; justify-self: center; }
+.frx__map { width: 100%; height: 100%; overflow: visible; }
+.frx__fill { opacity: 0; }
+.frx__land { fill: none; stroke: var(--fg); stroke-opacity: .55; stroke-width: .35; stroke-linejoin: round; }
+.frx__ln { fill: none; stroke: var(--accent); stroke-width: .22; stroke-opacity: .55; stroke-linecap: round; }
+.frx__core { fill: var(--fg); }
+.frx.is-p2 .frx__core { fill: var(--accent); transition: fill .6s; }
+.frx__ring { fill: none; stroke: var(--accent); stroke-width: .25; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.frx.is-live .frx__ring { animation: frxRing 2.6s var(--d, 0s) ease-out infinite; }
+@keyframes frxRing { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(4.2); opacity: 0; } }
+.frx__tr { fill: var(--accent-2); opacity: 0; filter: drop-shadow(0 0 .8px var(--accent)); }
+.frx__hq-ring { fill: none; stroke: var(--accent); stroke-width: .3; transform-box: fill-box; transform-origin: center; }
+.frx.is-live .frx__hq-ring { animation: frxRing 2s ease-out infinite; }
+.frx__hq-l { font-family: var(--font-mono); font-size: 2.6px; letter-spacing: .12em; text-transform: uppercase; fill: var(--accent); }
+
+.frx__hud { position: absolute; z-index: 2; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.frx__hud--tl { top: 2%; left: 0; }
+.frx__hud--br { bottom: 2%; left: 0; flex-direction: column; align-items: flex-start; gap: 6px; }
+.frx__hud-a, .frx__hud-b { transition: color .5s, opacity .5s; }
+.frx__hud-a { color: var(--fg); }
+.frx__hud-b { opacity: .35; }
+.frx.is-p2 .frx__hud-a { color: var(--muted); }
+.frx.is-p2 .frx__hud-b { opacity: 1; color: var(--accent); }
+.frx__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+/* --- Mobile / reduced motion : statique, tout visible --- */
+.frx.is-flat .frx__pin { min-height: 0; }
+.frx.is-flat .frx__fill { opacity: 1; }
+.frx.is-flat .frx__eng { opacity: 1; }
+.frx.is-flat .frx__tr { display: none; }
+@media (max-width: 900px) {
+  .frx__pin { height: auto; min-height: 0; }
+  .frx__r { height: auto; width: 100%; }
+  .frx__grid { grid-template-columns: 1fr; }
+  .frx__r { order: -1; max-width: 460px; margin: 0 auto 8px; }
+  .frx__stats { grid-template-columns: repeat(3, 1fr); }
+  .frx__eng { grid-template-columns: 1fr; }
+  .frx__eng-k { grid-row: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frx__ring, .frx__hq-ring, .frx__pulse { animation: none !important; }
+}
