@@ -27,6 +27,7 @@ export default function Sectors() {
   const tube = useRef(null)
   const card = useRef(null)
   const cap = useRef(null)
+  const counter = useRef(null)
   const [ni, setNi] = useState(0)
 
   useEffect(() => {
@@ -34,48 +35,48 @@ export default function Sectors() {
     return () => clearInterval(id)
   }, [t])
 
-  // Tube typographique (noms de secteurs sur un petit cylindre CSS 3D) + UNE carte image
-  // portrait qui se fond à chaque secteur. Épinglé, snap par secteur, header toujours visible.
-  // Mobile / reduced-motion : liste verticale (bloc dédié .sec__list).
+  // « L'index » : liste typographique géante. La ligne active est centrée, remplie par la
+  // photo du secteur (texte-masque, teinte orange) ; les autres restent en contour.
+  // Une carte image se dévoile en clip-path à droite. Épinglé + snap par secteur.
   const items = t.sectors.items
   useEffect(() => {
-    const ring = tube.current, pin = stage.current
-    if (!ring || !pin) return
-    const lines = Array.from(ring.querySelectorAll('.sec__line'))
-    const imgs = Array.from(card.current?.querySelectorAll('.sec__card-img') || [])
-    const n = lines.length
+    const list = tube.current, pin = stage.current
+    if (!list || !pin) return
+    const rows = Array.from(list.querySelectorAll('.idx__row'))
+    const imgs = Array.from(card.current?.querySelectorAll('.idx__img') || [])
+    const n = rows.length
     if (!n) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const flat = window.matchMedia('(max-width: 900px)').matches || reduce
-    if (flat) return                                  // mobile : bloc liste à plat (CSS), pas de 3D
-    const step = 360 / n
-    const R = 150                                     // petit rayon : objet 3D discret, ~3 lignes visibles
-    lines.forEach((l, i) => { l.style.transform = `rotateX(${i * step}deg) translateZ(${R}px)` })
-    const span = (n - 1) * step
+    if (flat) return
     let last = -1
     const update = (p) => {
-      const rot = p * span
-      ring.style.transform = `rotateX(${(-rot).toFixed(2)}deg)`
-      lines.forEach((l, i) => {
-        const ang = (((i * step - rot) % 360) + 540) % 360 - 180
-        const aa = Math.abs(ang)
-        l.style.opacity = aa > 42 ? '0' : (0.16 + Math.cos(ang * Math.PI / 180) * 0.84).toFixed(3)
-        l.classList.toggle('is-front', aa < step / 2)
+      const f = p * (n - 1)
+      const rowH = rows[0].offsetHeight
+      list.style.transform = `translate3d(0, ${(-f * rowH).toFixed(1)}px, 0)`
+      rows.forEach((r, i) => {
+        const d = Math.abs(i - f)
+        r.style.setProperty('--d', Math.min(1, d).toFixed(3))
+        r.style.opacity = (d > 3.2 ? 0 : 1 - Math.min(1, d / 3.2) * 0.75).toFixed(3)
+        r.style.setProperty('--bgy', (50 + (i - f) * 18).toFixed(1) + '%')
       })
-      const act = Math.max(0, Math.min(n - 1, Math.round(rot / step)))
+      const act = Math.max(0, Math.min(n - 1, Math.round(f)))
       if (act !== last) {
         last = act
-        imgs.forEach((im, i) => im.classList.toggle('is-active', i === act))
+        rows.forEach((r, i) => r.classList.toggle('is-on', i === act))
+        imgs.forEach((im, i) => im.classList.toggle('is-on', i === act))
         if (cap.current) cap.current.textContent = items[act]?.desc || ''
+        if (counter.current) counter.current.textContent = String(act + 1).padStart(2, '0')
       }
     }
     const st = ScrollTrigger.create({
-      trigger: pin, start: 'top top', end: '+=' + (n * 30) + '%', pin, pinSpacing: true,
-      scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true,
-      snap: { snapTo: 1 / (n - 1), duration: 0.3, ease: 'power2.inOut' },
+      trigger: pin, start: 'top top', end: '+=' + (n * 28) + '%', pin, pinSpacing: true,
+      scrub: 0.5, anticipatePin: 1, invalidateOnRefresh: true,
+      snap: { snapTo: 1 / (n - 1), duration: { min: 0.2, max: 0.45 }, ease: 'power2.inOut', delay: 0.04 },
       onUpdate: (self) => update(self.progress),
+      onRefresh: (self) => update(self.progress),
     })
-    update(0.0001)
+    update(0)
     return () => st.kill()
   }, [t])
 
@@ -107,25 +108,28 @@ export default function Sectors() {
             </div>
           </header>
 
-          {/* Desktop : tube typographique + carte image fondue */}
-          <div className="sec__stage">
-            <div className="sec__tubewrap">
-              <div className="sec__tube" ref={tube}>
+          {/* Desktop : index typographique + carte image */}
+          <div className="idx">
+            <div className="idx__view">
+              <div className="idx__list" ref={tube}>
                 {items.map((it, i) => (
-                  <div className="sec__line" key={i}>
-                    <span className="sec__line-idx mono">{String(i + 1).padStart(2, '0')}</span>
-                    <span className="sec__line-name display">{it.name}</span>
+                  <div className="idx__row" key={i} style={{ '--img': `url(${SECTOR_IMG[i % SECTOR_IMG.length]})` }}>
+                    <span className="idx__n mono">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="idx__name" data-t={it.name}>{it.name}</span>
                   </div>
                 ))}
               </div>
+              <span className="idx__beam" aria-hidden />
             </div>
-            <div className="sec__card" ref={card} aria-hidden>
+            <div className="idx__card" ref={card} aria-hidden>
               {items.map((it, i) => (
-                <div className={`sec__card-img ${i === 0 ? 'is-active' : ''}`} data-i={i} key={i} style={{ backgroundImage: `url(${SECTOR_IMG[i % SECTOR_IMG.length]})` }} />
+                <div className={`idx__img ${i === 0 ? 'is-on' : ''}`} key={i} style={{ backgroundImage: `url(${SECTOR_IMG[i % SECTOR_IMG.length]})` }} />
               ))}
-              <span className="sec__card-duo" />
-              <span className="sec__card-grad" />
-              <div className="sec__card-cap"><span className="sec__card-desc" ref={cap}>{items[0].desc}</span></div>
+              <span className="idx__duo" />
+              <div className="idx__meta">
+                <span className="idx__count mono"><b ref={counter}>01</b> / {String(items.length).padStart(2, '0')}</span>
+                <span className="idx__desc" ref={cap}>{items[0].desc}</span>
+              </div>
             </div>
           </div>
         </div>

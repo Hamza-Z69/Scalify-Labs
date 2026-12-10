@@ -67,7 +67,7 @@ export default function HeroTunnel({ start = true }) {
       tl.to(spacer, { v: 1, duration: 1, ease: 'none' }, 0)                                  // durée = 1
       tl.fromTo(plane.current, { '--ty': from }, { '--ty': to, ease: 'none', duration: 0.3 }, 0)
       tl.to(root.current.querySelectorAll('[data-hfade]'), { opacity: 0, duration: 0.1 }, 0.26)
-      tl.fromTo(plane.current, { '--psc': 1, opacity: 1 }, { '--psc': 0.28, opacity: 0, ease: 'power1.in', duration: 0.22 }, 0.3) // le slogan plonge dans le point
+      tl.fromTo(plane.current, { '--psc': 1, opacity: 1 }, { '--psc': 2.4, opacity: 0, ease: 'power2.in', duration: 0.2 }, 0.28) // la caméra traverse le slogan (il passe derrière nous)
       return () => { tl.scrollTrigger?.kill(); tl.kill() }
     }
     const buildSimple = (from, to) => () => {
@@ -93,45 +93,71 @@ export default function HeroTunnel({ start = true }) {
     let w = 0, h = 0
     const resize = () => { w = canvas.clientWidth; h = canvas.clientHeight; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0) }
     resize(); window.addEventListener('resize', resize)
-    const streaks = Array.from({ length: 190 }, () => ({ a: Math.random() * Math.PI * 2, r: Math.random(), len: 0.04 + Math.random() * 0.14, sp: 0.5 + Math.random() * 1.1 }))
+    const streaks = Array.from({ length: 140 }, () => ({ a: Math.random() * Math.PI * 2, r: Math.random(), len: 0.03 + Math.random() * 0.1, sp: 0.5 + Math.random() * 1.1 }))
+    const raysEl = section.querySelector('.htun__rays'), glowEl = section.querySelector('.htun__glow'), botEl = section.querySelector('.htun__bottom')
     let raf = null, onScreen = false
     const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen && !raf) raf = requestAnimationFrame(loop) }, { threshold: 0 })
     io.observe(section)
+    const t0 = performance.now()
     const loop = () => {
       if (!onScreen) { raf = null; return }
       const p = progRef.current
-      const cx = w / 2, cy = h / 2, maxR = Math.hypot(w, h) / 2
-      // tunnel visible 0.30→0.78, pic 0.40→0.62 ; portail grossit 0.30→0.62
-      const tunnelVis = clamp01((p - 0.3) / 0.08) * (1 - clamp01((p - 0.62) / 0.16))
-      const dive = clamp01((p - 0.3) / 0.32)
+      const time = (performance.now() - t0) / 1000
+      const cx = w / 2, cy = h * 0.5, maxR = Math.hypot(w, h) / 2
+      const d = clamp01((p - 0.28) / 0.36)                                     // plongée
+      const vis = clamp01((p - 0.26) / 0.06) * (1 - clamp01((p - 0.72) / 0.14)) // présence du tunnel
+      // Le décor (rayons, halo) s'efface pendant la traversée → arrivée calme
+      if (raysEl) raysEl.style.opacity = String(1 - 0.8 * clamp01((p - 0.28) / 0.3))
+      if (botEl) { const o = 1 - clamp01((p - 0.2) / 0.08); botEl.style.opacity = String(o); botEl.style.pointerEvents = o < 0.1 ? 'none' : '' }
+      if (glowEl) glowEl.style.opacity = String(0.6 * (1 - 0.5 * clamp01((p - 0.28) / 0.3)))
       ctx.clearRect(0, 0, w, h)
-      if (tunnelVis > 0.002) {
-        ctx.fillStyle = `rgba(14,10,6,${0.26 * tunnelVis})`; ctx.fillRect(0, 0, w, h)
+      if (vis > 0.002) {
+        ctx.fillStyle = `rgba(10,7,4,${(0.5 * vis * d).toFixed(3)})`; ctx.fillRect(0, 0, w, h)
         ctx.lineCap = 'round'
-        const speed = 0.002 + dive * 0.03
+        // 1) Filaments de lumière (vitesse liée à la plongée)
+        const speed = 0.0015 + d * d * 0.028
         for (const s of streaks) {
           s.r += s.sp * speed
           if (s.r > 1.12) { s.r -= 1.12; s.a = Math.random() * Math.PI * 2 }
-          const r0 = s.r * maxR, r1 = Math.min(maxR * 1.15, (s.r + s.len * (0.3 + dive)) * maxR)
-          const alpha = Math.min(0.85, 0.08 + s.r * 0.7) * dive * tunnelVis
-          ctx.strokeStyle = (s.sp > 1.2) ? `rgba(243,237,226,${alpha * 0.7})` : `rgba(231,125,60,${alpha})`
-          ctx.lineWidth = 1 + s.r * 2.4
+          const r0 = s.r * maxR, r1 = Math.min(maxR * 1.15, (s.r + s.len * (0.25 + d * 1.4)) * maxR)
+          const alpha = Math.min(0.7, 0.05 + s.r * 0.6) * d * vis
+          ctx.strokeStyle = (s.sp > 1.25) ? `rgba(243,237,226,${(alpha * 0.8).toFixed(3)})` : `rgba(231,125,60,${alpha.toFixed(3)})`
+          ctx.lineWidth = 0.5 + s.r * 1.3
           ctx.beginPath(); ctx.moveTo(cx + Math.cos(s.a) * r0, cy + Math.sin(s.a) * r0); ctx.lineTo(cx + Math.cos(s.a) * r1, cy + Math.sin(s.a) * r1); ctx.stroke()
         }
-        const pr = 8 + dive * dive * maxR * 1.7
-        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, pr)
-        g.addColorStop(0, `rgba(255,196,138,${tunnelVis})`); g.addColorStop(0.55, `rgba(231,125,60,${0.92 * tunnelVis})`); g.addColorStop(1, 'rgba(231,125,60,0)')
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, pr, 0, Math.PI * 2); ctx.fill()
+        // 2) Iris : anneaux concentriques fins qui défilent vers nous
+        const ringSpeed = 0.08 + d * 0.9
+        for (let k = 0; k < 9; k++) {
+          const ph = (k / 9 + time * ringSpeed) % 1
+          const rr = 4 + Math.pow(ph, 2.4) * maxR * 1.25
+          const a = (1 - ph) * (0.15 + 0.5 * d) * vis
+          ctx.strokeStyle = k % 3 === 0 ? `rgba(243,237,226,${(a * 0.6).toFixed(3)})` : `rgba(231,125,60,${a.toFixed(3)})`
+          ctx.lineWidth = 0.6 + ph * 1.6
+          ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.stroke()
+        }
+        // 3) Le point : cœur net + halo doux (jamais d'aplat plein écran)
+        const core = 3 + Math.pow(d, 3) * 26
+        const halo = core * 6 + d * 120
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, halo)
+        g.addColorStop(0, `rgba(255,236,214,${vis})`); g.addColorStop(core / halo, `rgba(255,190,130,${0.95 * vis})`)
+        g.addColorStop(Math.min(0.99, (core * 2.4) / halo), `rgba(231,125,60,${0.45 * vis})`); g.addColorStop(1, 'rgba(231,125,60,0)')
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, halo, 0, Math.PI * 2); ctx.fill()
+        // 4) Éclair d'arrivée : bref voile lumineux, puis retour au noir
+        const flash = Math.exp(-Math.pow((d - 0.86) / 0.07, 2)) * vis
+        if (flash > 0.01) {
+          const fg = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR * 1.1)
+          fg.addColorStop(0, `rgba(255,226,196,${(0.55 * flash).toFixed(3)})`); fg.addColorStop(0.5, `rgba(231,125,60,${(0.22 * flash).toFixed(3)})`); fg.addColorStop(1, 'rgba(14,10,6,0)')
+          ctx.fillStyle = fg; ctx.fillRect(0, 0, w, h)
+        }
       }
-      // « Nous pilotons… » émerge et prend la place du portail (0.60→0.86),
-      // puis fond en sortie (0.90→1.0) pour passer le relais à la section Présentation
-      // qui reprend EXACTEMENT le même texte au même endroit à la libération du pin.
+      // « Nous pilotons… » se met au point (flou → net) au cœur du point, puis RESTE :
+      // c'est la fin du hero, il remonte avec la section (plus de doublon dans Présentation).
       if (stmtRef.current) {
-        const sIn = clamp01((p - 0.6) / 0.26)
-        const sOut = clamp01((p - 0.9) / 0.1)
-        const sp = sIn * (1 - sOut)
-        stmtRef.current.style.opacity = String(sp)
-        stmtRef.current.style.transform = `translate(-50%, calc(-50% + ${(1 - sIn) * 44 - sOut * 30}px)) scale(${0.94 + sIn * 0.06})`
+        const sIn = clamp01((p - 0.66) / 0.2)
+        const e = 1 - Math.pow(1 - sIn, 3)
+        stmtRef.current.style.opacity = String(e)
+        stmtRef.current.style.filter = sIn < 1 ? `blur(${((1 - e) * 14).toFixed(2)}px)` : 'none'
+        stmtRef.current.style.transform = `translate(-50%, calc(-50% + ${((1 - e) * 26).toFixed(1)}px)) scale(${(1.06 - e * 0.06).toFixed(4)})`
       }
       raf = requestAnimationFrame(loop)
     }

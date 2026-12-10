@@ -53,13 +53,8 @@ export default function Intro() {
     const ctx = gsap.context(() => {
       const st = el.querySelector('.intro__statement')
       if (handoff) {
-        // Fondu enchaîné au centre : le statement de la Présentation apparaît en montant
-        // vers le centre, pendant que le hero (même texte) s'efface — pas de doublon décalé.
-        el.classList.add('is-in')
-        gsap.fromTo(st, { opacity: 0 }, {
-          opacity: 1, ease: 'none',
-          scrollTrigger: { trigger: st, start: 'top 52%', end: 'top 40%', scrub: true },
-        })
+        // Desktop : le texte vit dans le hero (fin de la plongée) — pas de doublon ici.
+        el.classList.add('is-in', 'intro--nostmt')
       } else if (!reduce) {
         gsap.set(st, { y: 40, opacity: 0 })
         ScrollTrigger.create({

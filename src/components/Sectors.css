@@ -120,3 +120,57 @@
   .fr__engine { padding: 16px 14px; }
   .fr__engine-name { font-size: 17px; }
 }
+
+/* =====================================================================
+   « L'INDEX » — liste typographique géante, ligne active remplie par la photo
+   ===================================================================== */
+.sec .sec__stage { display: none; }
+.idx { --rh: clamp(58px, 10vh, 116px); display: grid; grid-template-columns: minmax(0, 1fr) clamp(240px, 21vw, 320px); gap: clamp(28px, 4vw, 70px); align-items: center; }
+.idx__view {
+  position: relative; height: calc(var(--rh) * 4.4); overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 26%, #000 74%, transparent);
+  mask-image: linear-gradient(transparent, #000 26%, #000 74%, transparent);
+}
+.idx__list { position: absolute; left: 0; right: 0; top: calc(50% - var(--rh) / 2); will-change: transform; }
+.idx__row { --d: 1; position: relative; height: var(--rh); display: flex; align-items: center; gap: clamp(14px, 1.6vw, 26px); }
+.idx__n { width: 2.4em; flex: none; font-size: 12px; letter-spacing: .18em; color: var(--accent); opacity: calc(1 - var(--d) * .6); }
+.idx__name {
+  position: relative; display: inline-block; white-space: nowrap;
+  font-family: 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .005em;
+  font-size: calc(var(--rh) * .84); line-height: 1;
+  color: transparent; -webkit-text-stroke: 1px color-mix(in oklab, var(--fg), transparent 52%);
+  transform: translateX(calc((1 - var(--d)) * 18px));
+}
+/* Calque « rempli » : même texte, photo du secteur en masque de texte, teinte orange */
+.idx__name::after {
+  content: attr(data-t); position: absolute; inset: 0; -webkit-text-stroke: 0;
+  background-image: linear-gradient(180deg, rgba(243,237,226,.42), rgba(231,125,60,.38)), var(--img);
+  background-size: cover; background-position: 50% var(--bgy, 50%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: saturate(1.1) contrast(1.05) brightness(1.28);
+  opacity: calc(1 - var(--d));
+}
+.idx__row.is-on .idx__name { -webkit-text-stroke-color: transparent; }
+/* Cadre de lecture : deux filets fins autour de la ligne active */
+.idx__beam { position: absolute; left: 0; right: 0; top: calc(50% - var(--rh) / 2); height: var(--rh); pointer-events: none;
+  border-top: 1px solid color-mix(in oklab, var(--accent), transparent 65%); border-bottom: 1px solid color-mix(in oklab, var(--accent), transparent 65%); }
+.idx__beam::before { content: ''; position: absolute; left: 0; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); transform: translateX(-14px); }
+
+/* Carte image : dévoilement en clip-path + zoom inverse */
+.idx__card { position: relative; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden; background: #120c07;
+  box-shadow: 0 40px 80px -30px rgba(0,0,0,.7), 0 0 0 1px color-mix(in oklab, var(--fg), transparent 88%); }
+.idx__img { position: absolute; inset: 0; background-size: cover; background-position: center;
+  filter: grayscale(1) contrast(1.12) brightness(.8);
+  clip-path: inset(100% 0 0 0); transform: scale(1.18); transition: clip-path .9s var(--ease-io), transform 1.4s var(--ease); }
+.idx__img.is-on { clip-path: inset(0 0 0 0); transform: scale(1); z-index: 1; }
+.idx__duo { position: absolute; inset: 0; z-index: 2; background: var(--accent); mix-blend-mode: multiply; opacity: .55; pointer-events: none; }
+.idx__card::after { content: ''; position: absolute; inset: 0; z-index: 3; background: linear-gradient(to top, rgba(14,10,6,.92), transparent 55%); pointer-events: none; }
+.idx__meta { position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 4; display: grid; gap: 8px; }
+.idx__count { font-size: 11px; letter-spacing: .16em; color: rgba(243,237,226,.6); }
+.idx__count b { color: var(--accent); font-weight: 500; }
+.idx__desc { font-family: var(--font-display); font-size: clamp(18px, 1.5vw, 22px); line-height: 1.2; color: #f3ede2; }
+
+@media (max-width: 900px), (prefers-reduced-motion: reduce) { .idx { display: none; } }
+
+.sec__pin .sec__head { margin-bottom: 0; }
+.sec__pin .sec__inner { gap: clamp(18px, 3vh, 40px); padding-top: clamp(70px, 9vh, 100px); }

@@ -85,5 +85,9 @@
    Sur desktop on remonte la section pour qu'elle chevauche la fin du pin : à la libération,
    le statement de la Présentation est déjà au centre, là où le hero vient de s'effacer. */
 @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  .intro { margin-top: -82vh; }
+  .intro:not(.intro--nostmt) { margin-top: -82vh; }
 }
+
+/* Desktop : le statement est porté par le hero (fin de plongée) */
+.intro--nostmt .intro__statement, .intro--nostmt .intro__label { display: none; }
+.intro.intro--nostmt { min-height: 52vh; }
