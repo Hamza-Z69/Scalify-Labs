@@ -156,9 +156,11 @@ export default function Mascot() {
     return () => io.disconnect()
   }, [])
 
-  // Bulles contextuelles : 1 fois par section, après 1,4 s de présence, 4 max par visite
+  // Bulles contextuelles : 1 fois par section, après 1,4 s de présence, 4 max par visite.
+  // Sur mobile : aucune bulle automatique (elles masquaient le contenu) — Kurama parle au clic.
   useEffect(() => {
     setNudge(null)
+    if (window.matchMedia('(max-width: 640px)').matches) return
     const n = g.nudges[sec]
     if (sec === 'top') {
       if (shown.current.has('top')) return
@@ -179,7 +181,7 @@ export default function Mascot() {
 
   // Réveil : après une longue inactivité, une seule relance douce
   useEffect(() => {
-    if (pose !== 'sleep' || shown.current.has('wake')) return
+    if (pose !== 'sleep' || shown.current.has('wake') || window.matchMedia('(max-width: 640px)').matches) return
     const id = setTimeout(() => { shown.current.add('wake'); setPose('idle'); setNudge({ text: g.wake, cta: g.start, sec: 'wake' }) }, 9000)
     return () => clearTimeout(id)
   }, [pose])
