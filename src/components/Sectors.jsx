@@ -1,49 +1,33 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useStore } from '../lib/store.jsx'
 import { useReveal, useMagnetic } from '../lib/anim.js'
 import { RotatingWord } from './bits.jsx'
-import { scrollTo } from '../lib/smooth.js'
+import { gsap, ScrollTrigger, scrollTo } from '../lib/smooth.js'
 import MeshCanvas from '../webgl/MeshCanvas.jsx'
 import './Sectors.css'
 
-function SectorCard({ it, idx }) {
-  const onMove = (e) => {
-    const el = e.currentTarget
-    const r = el.getBoundingClientRect()
-    const px = (e.clientX - r.left) / r.width
-    const py = (e.clientY - r.top) / r.height
-    el.style.setProperty('--mx', `${px * 100}%`)
-    el.style.setProperty('--my', `${py * 100}%`)
-    el.style.transform = `perspective(700px) rotateX(${(0.5 - py) * 6}deg) rotateY(${(px - 0.5) * 6}deg) translateY(-4px)`
-  }
-  const onLeave = (e) => { e.currentTarget.style.transform = '' }
-  return (
-    <div className="sec__card" onMouseMove={onMove} onMouseLeave={onLeave} data-cursor>
-      <span className="sec__card-glow" />
-      <span className="sec__card-idx">{String(idx + 1).padStart(2, '0')}</span>
-      <span className="sec__card-name display">{it.name}</span>
-      <span className="sec__card-desc">{it.desc}</span>
-    </div>
-  )
-}
-
-function Row({ items, start, reverse }) {
-  const doubled = [...items, ...items]
-  return (
-    <div className="sec__row">
-      <div className={`sec__row-track ${reverse ? 'is-rev' : ''}`}>
-        {doubled.map((it, i) => (
-          <SectorCard it={it} idx={start + (i % items.length)} key={i} />
-        ))}
-      </div>
-    </div>
-  )
-}
+// Photos HD par secteur (Unsplash, 1080×1350, libres) — visuels propres, sans texte incrusté.
+const SECTOR_IMG = [
+  '/sectors/retail.jpg',    // Commerces & boutiques
+  '/sectors/resto.jpg',     // Restauration
+  '/sectors/sante.jpg',     // Santé & praticiens
+  '/sectors/conseil.jpg',   // Professions libérales
+  '/sectors/beaute.jpg',    // Beauté & bien-être
+  '/sectors/immo.jpg',      // Immobilier
+  '/sectors/b2b.jpg',       // Services aux entreprises
+  '/sectors/ecom.jpg',      // E-commerce & marques
+  '/sectors/sport.jpg',     // Sport & fitness
+  '/sectors/formation.jpg', // Éducation & formation
+]
 
 export default function Sectors() {
   const { t } = useStore()
   const ref = useReveal({ y: 32, stagger: 0.1 })
   const cta = useMagnetic(0.3)
+  const stage = useRef(null)
+  const tube = useRef(null)
+  const card = useRef(null)
+  const cap = useRef(null)
   const [ni, setNi] = useState(0)
 
   useEffect(() => {
@@ -51,40 +35,115 @@ export default function Sectors() {
     return () => clearInterval(id)
   }, [t])
 
+  // Tube typographique (noms de secteurs sur un petit cylindre CSS 3D) + UNE carte image
+  // portrait qui se fond à chaque secteur. Épinglé, snap par secteur, header toujours visible.
+  // Mobile / reduced-motion : liste verticale (bloc dédié .sec__list).
+  const items = t.sectors.items
+  useEffect(() => {
+    const ring = tube.current, pin = stage.current
+    if (!ring || !pin) return
+    const lines = Array.from(ring.querySelectorAll('.sec__line'))
+    const imgs = Array.from(card.current?.querySelectorAll('.sec__card-img') || [])
+    const n = lines.length
+    if (!n) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const flat = window.matchMedia('(max-width: 900px)').matches || reduce
+    if (flat) return                                  // mobile : bloc liste à plat (CSS), pas de 3D
+    const step = 360 / n
+    const R = 150                                     // petit rayon : objet 3D discret, ~3 lignes visibles
+    lines.forEach((l, i) => { l.style.transform = `rotateX(${i * step}deg) translateZ(${R}px)` })
+    const span = (n - 1) * step
+    let last = -1
+    const update = (p) => {
+      const rot = p * span
+      ring.style.transform = `rotateX(${(-rot).toFixed(2)}deg)`
+      lines.forEach((l, i) => {
+        const ang = (((i * step - rot) % 360) + 540) % 360 - 180
+        const aa = Math.abs(ang)
+        l.style.opacity = aa > 42 ? '0' : (0.16 + Math.cos(ang * Math.PI / 180) * 0.84).toFixed(3)
+        l.classList.toggle('is-front', aa < step / 2)
+      })
+      const act = Math.max(0, Math.min(n - 1, Math.round(rot / step)))
+      if (act !== last) {
+        last = act
+        imgs.forEach((im, i) => im.classList.toggle('is-active', i === act))
+        if (cap.current) cap.current.textContent = items[act]?.desc || ''
+      }
+    }
+    const st = ScrollTrigger.create({
+      trigger: pin, start: 'top top', end: '+=' + (n * 30) + '%', pin, pinSpacing: true,
+      scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true,
+      snap: { snapTo: 1 / (n - 1), duration: 0.3, ease: 'power2.inOut' },
+      onUpdate: (self) => update(self.progress),
+    })
+    update(0.0001)
+    return () => st.kill()
+  }, [t])
+
   const [tPre, tAccent] = t.sectors.title
-  const half = Math.ceil(t.sectors.items.length / 2)
-  const rowA = t.sectors.items.slice(0, half)
-  const rowB = t.sectors.items.slice(half)
 
   return (
     <section id="secteurs" className="section sec" ref={ref}>
-      <MeshCanvas intensity={0.42} bgVar="--bg" lineVar="--accent" />
-      <div className="sec__veil" />
-      <div className="wrap">
-        <header className="sec__head">
-          <div className="sec__head-l">
-            <div className="kicker" data-reveal>{t.sectors.kicker}</div>
-            <h2 className="sec__title display" data-reveal>
-              {tPre}<br /><em className="serif-italic accent">{tAccent}</em>
-            </h2>
-          </div>
-          <div className="sec__head-r" data-reveal>
-            <div className="sec__notlisted">
-              <span className="sec__nl-k">{t.sectors.notListed}</span>
-              <span className="sec__nl-t">
-                {t.sectors.notListedPre}
-                <RotatingWord words={t.sectors.niches} index={ni} className="accent serif-italic" />
-                {t.sectors.notListedPost}
-              </span>
-              <a href="#contact" onClick={(e) => { e.preventDefault(); scrollTo('#contact') }} className="sec__ask" data-cursor>{t.sectors.ask} →</a>
+      <div className="sec__pin" ref={stage}>
+        <MeshCanvas intensity={0.26} bgVar="--bg" lineVar="--accent" />
+        <div className="sec__veil" />
+        <div className="wrap sec__inner">
+          <header className="sec__head">
+            <div className="sec__head-l">
+              <div className="kicker" data-reveal>{t.sectors.kicker}</div>
+              <h2 className="sec__title display" data-reveal>
+                {tPre} <em className="serif-italic accent">{tAccent}</em>
+              </h2>
+            </div>
+            <div className="sec__head-r" data-reveal>
+              <div className="sec__notlisted">
+                <span className="sec__nl-k">{t.sectors.notListed}</span>
+                <span className="sec__nl-t">
+                  {t.sectors.notListedPre}
+                  <RotatingWord words={t.sectors.niches} index={ni} className="accent serif-italic" />
+                  {t.sectors.notListedPost}
+                </span>
+                <a href="#contact" onClick={(e) => { e.preventDefault(); scrollTo('#contact') }} className="sec__ask" data-cursor>{t.sectors.ask} →</a>
+              </div>
+            </div>
+          </header>
+
+          {/* Desktop : tube typographique + carte image fondue */}
+          <div className="sec__stage">
+            <div className="sec__tubewrap">
+              <div className="sec__tube" ref={tube}>
+                {items.map((it, i) => (
+                  <div className="sec__line" key={i}>
+                    <span className="sec__line-idx mono">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="sec__line-name display">{it.name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="sec__card" ref={card} aria-hidden>
+              {items.map((it, i) => (
+                <div className={`sec__card-img ${i === 0 ? 'is-active' : ''}`} data-i={i} key={i} style={{ backgroundImage: `url(${SECTOR_IMG[i % SECTOR_IMG.length]})` }} />
+              ))}
+              <span className="sec__card-duo" />
+              <span className="sec__card-grad" />
+              <div className="sec__card-cap"><span className="sec__card-desc" ref={cap}>{items[0].desc}</span></div>
             </div>
           </div>
-        </header>
+        </div>
       </div>
 
-      <div className="sec__rows" data-reveal>
-        <Row items={rowA} start={0} />
-        <Row items={rowB} start={half} reverse />
+      {/* Mobile : liste verticale nom + image (pas de 3D) */}
+      <div className="wrap sec__list">
+        {items.map((it, i) => (
+          <article className="sec__li" key={i}>
+            <div className="sec__li-img" style={{ backgroundImage: `url(${SECTOR_IMG[i % SECTOR_IMG.length]})` }} />
+            <div className="sec__li-txt">
+              <span className="sec__li-idx mono">{String(i + 1).padStart(2, '0')}</span>
+              <span className="sec__li-name display">{it.name}</span>
+              <span className="sec__li-desc">{it.desc}</span>
+            </div>
+          </article>
+        ))}
       </div>
 
       {/* Bande Franchise */}

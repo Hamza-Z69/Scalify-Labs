@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useStore } from '../lib/store.jsx'
 import GridCanvas from '../webgl/GridCanvas.jsx'
-import { getLenis } from '../lib/smooth.js'
+import { gsap, ScrollTrigger, getLenis } from '../lib/smooth.js'
+import { useMagnetic } from '../lib/anim.js'
 import './Footer.css'
 
 // Clé d'accès Web3Forms (obtenue sur web3forms.com avec l'email destinataire)
@@ -49,6 +50,34 @@ export default function Footer() {
   const [form, setForm] = useState({ firstname: '', name: '', company: '', email: '', phone: '', message: '' })
   const on = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
   const F = t.contact.fields
+  const end = useRef(null)
+  const go = useMagnetic(0.45)
+
+  // Transition « peinture orange » : vrai cercle centré (le point orange) qui s'ouvre au
+  // scroll et peint la section. Le titre/GO n'apparaissent qu'une fois le cercle bien ouvert
+  // (jamais de texte coupé). Boucle du récit : on ressort du point où le hero a plongé.
+  useEffect(() => {
+    const el = end.current
+    if (!el) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const center = el.querySelector('.end__center')
+    el.style.clipPath = 'circle(0% at 50% 40%)'
+    if (center) center.style.opacity = '0'
+    const st = ScrollTrigger.create({
+      trigger: el, start: 'top 80%', end: 'top top', scrub: 0.5, invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        const p = self.progress
+        // origine calée sur le centre du viewport → vrai cercle centré (pas un dôme)
+        const rect = el.getBoundingClientRect()
+        const yRel = Math.max(0, Math.min(100, ((window.innerHeight / 2 - rect.top) / rect.height) * 100))
+        el.style.clipPath = `circle(${(p * 150).toFixed(1)}% at 50% ${yRel.toFixed(1)}%)`
+        const rev = Math.max(0, Math.min(1, (p - 0.5) / 0.35))
+        if (center) { center.style.opacity = rev.toFixed(3); center.style.transform = `translateY(${((1 - rev) * 36).toFixed(1)}px)` }
+      },
+    })
+    ScrollTrigger.refresh()
+    return () => { st.kill(); el.style.clipPath = ''; if (center) { center.style.opacity = ''; center.style.transform = '' } }
+  }, [])
 
   const submit = async (e) => {
     e.preventDefault()
@@ -114,13 +143,13 @@ export default function Footer() {
   }, [open])
 
   return (
-    <footer id="contact" className="end">
+    <footer id="contact" className="end" ref={end}>
       <GridCanvas />
 
       <div className="end__center">
         <div className="end__kicker">{t.contact.kicker}</div>
         <h2 className="end__title">{t.contact.title}</h2>
-        <button className="end__go" onClick={() => setOpen(true)} data-cursor="Ouvrir">
+        <button ref={go} className="end__go" onClick={() => setOpen(true)} data-cursor="Ouvrir">
           <span className="end__go-word">{t.end.go}</span>
           <span className="end__go-arrow">↗</span>
         </button>

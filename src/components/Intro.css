@@ -76,13 +76,14 @@
   .intro__bigtype { padding-bottom: 30px; }
 }
 
-/* Portail de la plongée — iris orange qui s'ouvre et révèle le bandeau Présentation */
-.intro__portal {
-  position: absolute; inset: 0; z-index: 6; pointer-events: none;
-  background: radial-gradient(circle at 50% 42%,
-    transparent calc(var(--iris, 0) * 1%),
-    var(--accent) calc(var(--iris, 0) * 1% + 2%),
-    #d76a2b 100%);
+/* Sur desktop, le bandeau Présentation est rendu DANS le hero (écran unique qui se
+   transforme) : on masque celui de la section Intro pour éviter le doublon.
+   Sur mobile / reduced-motion, c'est l'inverse (le hero masque le sien). */
+/* Le statement de la Présentation reste visible : le hero fait un fondu sortant juste
+   avant la fin de son pin et la Présentation reprend le MÊME texte au même endroit
+   (relais continu). Voir HeroTunnel (fade sOut) + Intro.jsx (pas de ré-entrée sur desktop).
+   Sur desktop on remonte la section pour qu'elle chevauche la fin du pin : à la libération,
+   le statement de la Présentation est déjà au centre, là où le hero vient de s'effacer. */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .intro { margin-top: -82vh; }
 }
-@media (max-width: 767px) { .intro__portal { display: none; } }
-@media (prefers-reduced-motion: reduce) { .intro__portal { display: none; } }

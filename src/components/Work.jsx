@@ -62,6 +62,36 @@ export default function Work() {
     return () => mm.revert()
   }, [])
 
+  // Cylindre 3D : chaque carte pivote (rotateY) et recule selon sa distance au centre du
+  // viewport → effet « intérieur de cylindre » qui défile. Desktop only (mobile = galerie plate).
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const mobile = window.matchMedia('(max-width: 767px)').matches
+    const sec = section.current
+    if (reduce || mobile || !sec) return
+    let raf = null, onScreen = false
+    const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen && !raf) raf = requestAnimationFrame(loop) }, { threshold: 0 })
+    io.observe(sec)
+    const loop = () => {
+      if (!onScreen) { raf = null; return }
+      const vw = window.innerWidth
+      sec.querySelectorAll('.work__card').forEach((card) => {
+        const r = card.getBoundingClientRect()
+        const d = (r.left + r.width / 2 - vw / 2) / vw      // -0.5…0.5 ≈ distance au centre
+        const ad = Math.min(1, Math.abs(d))
+        const ry = Math.max(-32, Math.min(32, -d * 46))     // rotation cylindre
+        const tz = -ad * 190                                 // recul sur les bords
+        const sc = 1 - ad * 0.12
+        const op = 1 - ad * 0.42
+        card.style.transform = `translateZ(${tz.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(3)})`
+        card.style.opacity = op.toFixed(3)
+      })
+      raf = requestAnimationFrame(loop)
+    }
+    raf = requestAnimationFrame(loop)
+    return () => { io.disconnect(); if (raf) cancelAnimationFrame(raf) }
+  }, [])
+
   return (
     <section id="work" className="work" ref={section}>
       <div className="work__bg" ref={bg} aria-hidden>

@@ -47,23 +47,26 @@ export default function Intro() {
     const el = root.current
     if (!el) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    // Sur desktop, le hero fait émerger ce même texte puis le fond en sortie : la Présentation
+    // doit donc l'afficher DÉJÀ en place à la libération du pin (relais sans vide ni re-fade).
+    const handoff = window.matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)').matches
     const ctx = gsap.context(() => {
       const st = el.querySelector('.intro__statement')
-      const portal = el.querySelector('.intro__portal')
-      if (!reduce) {
+      if (handoff) {
+        // Fondu enchaîné au centre : le statement de la Présentation apparaît en montant
+        // vers le centre, pendant que le hero (même texte) s'efface — pas de doublon décalé.
+        el.classList.add('is-in')
+        gsap.fromTo(st, { opacity: 0 }, {
+          opacity: 1, ease: 'none',
+          scrollTrigger: { trigger: st, start: 'top 52%', end: 'top 40%', scrub: true },
+        })
+      } else if (!reduce) {
         gsap.set(st, { y: 40, opacity: 0 })
-        // « 2 en 1 » : le portail orange de la plongée s'ouvre (iris) et révèle ce bandeau.
-        if (portal) {
-          gsap.fromTo(portal, { '--iris': 0 }, {
-            '--iris': 165, ease: 'none',
-            scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 28%', scrub: true },
-          })
-        }
         ScrollTrigger.create({
           trigger: st, start: 'top 74%', once: true,
           onEnter: () => { gsap.to(st, { y: 0, opacity: 1, duration: 1, ease: 'power3.out' }); el.classList.add('is-in') },
         })
-      } else { el.classList.add('is-in'); if (portal) portal.style.display = 'none' }
+      } else { el.classList.add('is-in') }
     }, el)
     return () => ctx.revert()
   }, [t])
@@ -72,7 +75,6 @@ export default function Intro() {
     <section id="presentation" className="intro" ref={root}>
       <MeshCanvas intensity={0.7} bgVar="--bg" lineVar="--accent" />
       <div className="intro__veil" />
-      <div className="intro__portal" aria-hidden />
 
       <div className="intro__logos intro__logos--top"><LogoMarquee /></div>
 

@@ -1,5 +1,34 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { gsap, ScrollTrigger } from '../lib/smooth.js'
+
+const SCR_GLYPHS = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789/#<>*·'
+
+/* Mot rotatif avec effet de décodage (scramble façon terminal) */
+export function ScrambleWord({ words, className }) {
+  const [i, setI] = useState(0)
+  const [display, setDisplay] = useState(words[0])
+  useEffect(() => {
+    const id = setInterval(() => setI((n) => (n + 1) % words.length), 3200)
+    return () => clearInterval(id)
+  }, [words.length])
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setDisplay(words[i]); return }
+    const target = words[i]
+    const start = performance.now()
+    let raf
+    const tick = () => {
+      const tt = Math.min(1, (performance.now() - start) / 620)
+      const settled = Math.floor(tt * target.length)
+      let s = ''
+      for (let k = 0; k < target.length; k++) s += k < settled ? target[k] : (target[k] === ' ' ? ' ' : SCR_GLYPHS[Math.floor(Math.random() * SCR_GLYPHS.length)])
+      setDisplay(s)
+      if (tt < 1) raf = requestAnimationFrame(tick); else setDisplay(target)
+    }
+    tick()
+    return () => cancelAnimationFrame(raf)
+  }, [i, words])
+  return <span className={`intro__scramble ${className || ''}`}>{display}</span>
+}
 
 /* Count-up animé au scroll. Parse "> 100k€", "×4,3", "−38%", "> 25". */
 export function CountUp({ value, className }) {
