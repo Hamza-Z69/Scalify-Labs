@@ -95,3 +95,56 @@
   .cookiebar__ok, .cookiebar__no { flex: 0 0 auto; padding: 9px 14px; font-size: 12.5px; white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) { .mascot__img { animation: none !important; } }
+
+/* ===== Kurama — guide de visite ===== */
+.mascot.is-shy { opacity: 0; pointer-events: none; }
+.mascot__fox { transition: transform .25s var(--ease); }
+.pose-wind .mascot__img { animation: kurWind .35s ease-in-out infinite alternate; }
+@keyframes kurWind { from { transform: translateX(-2px) rotate(-6deg) scaleX(1.04); } to { transform: translateX(2px) rotate(-2deg); } }
+.kur__ping { position: absolute; right: 6px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 var(--accent); animation: kurPing 2.4s ease-out infinite; z-index: 2; }
+.mascot__fox.is-active .kur__ping, .pose-sleep .kur__ping { display: none; }
+@keyframes kurPing { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent), transparent 30%); } 70%, 100% { box-shadow: 0 0 0 12px transparent; } }
+
+.kur__nudge, .kur__panel {
+  position: absolute; right: 0; bottom: calc(100% + 12px); text-align: left;
+  background: color-mix(in oklab, var(--panel), transparent 4%); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--rule); border-radius: 18px; color: var(--fg);
+  box-shadow: 0 24px 60px -20px rgba(0,0,0,.7), 0 0 0 1px rgba(0,0,0,.15);
+  transform-origin: bottom right; animation: mascpop .32s var(--ease);
+}
+.kur__nudge { width: 260px; padding: 14px 16px 14px; }
+.kur__nudge p { margin: 0 18px 10px 0; font-size: 13.5px; line-height: 1.45; }
+.kur__nudge::after, .kur__panel::after { content: ''; position: absolute; right: 30px; bottom: -6px; width: 12px; height: 12px; background: inherit; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); transform: rotate(45deg); }
+.kur__x { position: absolute; top: 6px; right: 8px; width: 24px; height: 24px; border-radius: 50%; color: var(--muted); font-size: 16px; line-height: 1; }
+.kur__x:hover { color: var(--fg); background: color-mix(in oklab, var(--fg), transparent 92%); }
+
+.kur__panel { width: min(340px, calc(100vw - 32px)); padding: 18px; }
+.kur__view { display: grid; gap: 12px; animation: kurIn .35s var(--ease) both; }
+@keyframes kurIn { from { opacity: 0; transform: translateX(10px); } }
+.kur__k { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.kur__k:has(.kur__live) { justify-content: flex-start; }
+.kur__live { width: 7px; height: 7px; border-radius: 50%; background: #5bd18b; box-shadow: 0 0 8px #5bd18b; }
+.kur__back { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.kur__back:hover { color: var(--accent); }
+.kur__bar { height: 3px; border-radius: 3px; background: var(--rule); overflow: hidden; }
+.kur__bar span { display: block; height: 100%; background: var(--accent); transition: width .5s var(--ease); }
+.kur__h { margin: 0; font-family: var(--font-display); font-size: 22px; line-height: 1.15; }
+.kur__h--big { font-size: 26px; }
+.kur__p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+.kur__ref { margin: 0; font-size: 11px; line-height: 1.5; color: var(--accent); padding: 10px 12px; border-radius: 10px; background: color-mix(in oklab, var(--accent), transparent 90%); }
+.kur__primary { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 13px 16px; border-radius: 12px; background: var(--accent); color: var(--accent-fg); font-weight: 600; font-size: 14px; transition: transform .15s var(--ease), background .2s; }
+.kur__primary:hover { transform: translateY(-2px); background: var(--accent-2); }
+.kur__sep { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+.kur__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.kur__chip { padding: 9px 12px; border-radius: 999px; border: 1px solid var(--rule); font-size: 12.5px; color: var(--fg); text-align: center; transition: border-color .2s, background .2s, color .2s; }
+.kur__chip:hover { border-color: var(--accent); color: var(--accent); }
+.kur__chip.is-accent { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.kur__chip.is-accent:hover { background: var(--accent-2); color: var(--accent-fg); }
+.kur__opts { display: grid; gap: 7px; }
+.kur__opt { width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--rule); font-size: 14px; color: var(--fg); transition: border-color .2s, background .2s, transform .15s var(--ease); }
+.kur__opt:hover { border-color: var(--accent); background: color-mix(in oklab, var(--accent), transparent 92%); transform: translateX(3px); }
+.kur__opt.is-on { border-color: var(--accent); background: color-mix(in oklab, var(--accent), transparent 86%); }
+.kur__row { display: flex; justify-content: space-between; }
+.kur__link { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: left; }
+.kur__link:hover { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .kur__ping, .pose-wind .mascot__img { animation: none; } }

@@ -48,6 +48,15 @@ export default function Footer() {
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
   const [form, setForm] = useState({ firstname: '', name: '', company: '', email: '', phone: '', message: '' })
+  // Diagnostic Kurama → message pré-rempli + ouverture du formulaire une fois arrivé au contact
+  useEffect(() => {
+    const onPre = (e) => {
+      setForm((f) => ({ ...f, message: e.detail?.message || f.message }))
+      setTimeout(() => setOpen(true), 1500)
+    }
+    window.addEventListener('scalify:prefill', onPre)
+    return () => window.removeEventListener('scalify:prefill', onPre)
+  }, [])
   const on = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
   const F = t.contact.fields
   const end = useRef(null)
@@ -102,7 +111,7 @@ export default function Footer() {
       const res = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd })
       const data = await res.json()
       if (data.success) {
-        setSent(true); window.dispatchEvent(new Event('scalify:sent'))
+        setSent(true); window.dispatchEvent(new Event('scalify:sent')); window.dispatchEvent(new Event('scalify:sent'))
         // Conversion : succès serveur confirmé (pas au clic).
         // On enrichit avec les identifiants hachés SHA-256 côté navigateur pour l'EMQ Meta —
         // jamais de donnée personnelle en clair dans le dataLayer.
