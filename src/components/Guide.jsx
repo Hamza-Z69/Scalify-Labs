@@ -58,7 +58,10 @@ export default function Guide() {
       // Bouton audit mobile : après le hero, masqué au contact
       const contact = document.getElementById('contact')
       const nearEnd = contact && contact.getBoundingClientRect().top < vh * 0.9
-      setShowCta(y > vh * 1.2 && !nearEnd)
+      // …et masqué quand un autre bouton « devis / audit » de la page est déjà en bas de l'écran
+      const other = [...document.querySelectorAll('main a[href="#contact"], section a[href="#contact"]')]
+        .some((a) => { if (a.classList.contains('gd-cta')) return false; const r = a.getBoundingClientRect(); return r.height > 0 && r.top < vh && r.bottom > vh * 0.68 })
+      setShowCta(y > vh * 1.2 && !nearEnd && !other)
       // Aide « bloqué » : relancée à chaque arrêt de 3 s dans une section épinglée
       if (stuckRef.current) setStuck(null)
       clearTimeout(idle)
