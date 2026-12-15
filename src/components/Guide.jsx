@@ -40,7 +40,7 @@ export default function Guide() {
     cueIdle = setTimeout(() => { if (!hasScrolled.v) setCuePulse(true) }, 4000)
 
     const activePin = () => {
-      const all = ScrollTrigger.getAll().filter((s) => s.pin && s.isActive)
+      const all = ScrollTrigger.getAll().filter((s) => s.pin && s.isActive && !(s.trigger && s.trigger.closest && s.trigger.closest('[data-own-guide]')))
       if (!all.length) return null
       const st = all[all.length - 1]
       return st.progress > 0.03 && st.progress < 0.96 ? st : null
