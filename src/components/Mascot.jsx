@@ -97,8 +97,10 @@ export default function Mascot() {
   const uiRef = useRef(false); uiRef.current = panel !== null || cookie
   const nudgeRef = useRef(null); nudgeRef.current = nudge
   const footRef = useRef(false)
+  const panelRef = useRef(null); panelRef.current = panel
+  const secRef = useRef('top'); secRef.current = sec
 
-  const P = useRef({ tk: 0, lastScroll: 0, pos: { x: 0, y: 0 }, prev: { x: 0, y: 0 }, vel: { x: 0, y: 0 }, home: { x: 0, y: 0 }, ptr: { x: -1, y: -1 }, target: { x: 0, y: 0 }, held: false, flung: false, settleT: 0, lastActivity: Date.now(), down: null })
+  const P = useRef({ tk: 1, showUntil: 0, lastScroll: 0, pos: { x: 0, y: 0 }, prev: { x: 0, y: 0 }, vel: { x: 0, y: 0 }, home: { x: 0, y: 0 }, ptr: { x: -1, y: -1 }, target: { x: 0, y: 0 }, held: false, flung: false, settleT: 0, lastActivity: Date.now(), down: null })
 
   const celebrate = (ms = 2200) => { setPose('celebrate'); setConfetti(true); setTimeout(() => setConfetti(false), 1500); setTimeout(() => setPose('idle'), ms) }
 
@@ -138,7 +140,8 @@ export default function Mascot() {
       // bas (FR/EN, mentions) et quand le formulaire est ouvert ; il revient dès qu'on s'arrête de lire.
       const modalOpen = !!document.querySelector('.end__modal.is-open')
       const scrolling = Date.now() - s.lastScroll < 1600
-      const tuck = !uiRef.current && !s.held && !s.flung && (footRef.current || modalOpen || (scrolling && !nudgeRef.current))
+      const inWindow = Date.now() < s.showUntil
+      const tuck = !s.held && !s.flung && !(panelRef.current) && (footRef.current || modalOpen || !inWindow)
       s.tk += ((tuck ? 1 : 0) - s.tk) * 0.12
       if (wrap.current) {
         wrap.current.style.transform = `translate3d(${(s.pos.x + s.tk * (SIZE + 30)).toFixed(1)}px, ${s.pos.y}px, 0)`
@@ -172,35 +175,27 @@ export default function Mascot() {
     return () => io.disconnect()
   }, [])
 
-  // Bulles contextuelles : 1 fois par section, après 1,4 s de présence, 4 max par visite.
-  // Sur mobile : aucune bulle automatique (elles masquaient le contenu) — Kurama parle au clic.
+  // Apparitions programmées : Kurama reste rangé et ne se montre qu'une fois par minute,
+  // une fois le choix cookies fait (8 s, avec une bulle adaptée à la section sur ordinateur).
   useEffect(() => {
-    setNudge(null)
-    if (window.matchMedia('(max-width: 640px)').matches) return
-    const n = g.nudges[sec]
-    if (sec === 'top') {
-      if (shown.current.has('top')) return
-      const id = setTimeout(() => { if (!uiRef.current) { shown.current.add('top'); setNudge({ text: g.hello, cta: g.start, sec: 'top' }) } }, 4200)
-      const c = setTimeout(() => setNudge((x) => (x?.sec === 'top' ? null : x)), 4200 + 6500)
-      return () => { clearTimeout(id); clearTimeout(c) }
+    if (cookie) return
+    const s = P.current
+    const desktop = !window.matchMedia('(max-width: 640px)').matches
+    let hideT = null
+    const appear = (first) => {
+      if (panelRef.current || footRef.current || document.querySelector('.end__modal.is-open')) return
+      s.showUntil = Date.now() + 8000
+      if (!desktop) return
+      const cur = secRef.current
+      const n = g.nudges[cur]
+      const msg = first || !n ? { text: g.hello, cta: g.start, sec: 'top' } : { text: n[0], cta: n[1], sec: cur }
+      setNudge(msg)
+      clearTimeout(hideT); hideT = setTimeout(() => setNudge((x) => (x === null ? x : null)), 7600)
     }
-    if (!n || shown.current.has(sec) || nudgeCount.current >= 4) return
-    const id = setTimeout(() => {
-      if (uiRef.current) return
-      shown.current.add(sec); nudgeCount.current++
-      setNudge({ text: n[0], cta: n[1], sec })
-      if (sec === 'contact') { setPose('celebrate'); setTimeout(() => setPose('idle'), 1600) }
-    }, 1400)
-    const c = setTimeout(() => setNudge((x) => (x?.sec === sec ? null : x)), 1400 + 6500)
-    return () => { clearTimeout(id); clearTimeout(c) }
-  }, [sec, lang])
-
-  // Réveil : après une longue inactivité, une seule relance douce
-  useEffect(() => {
-    if (pose !== 'sleep' || shown.current.has('wake') || window.matchMedia('(max-width: 640px)').matches) return
-    const id = setTimeout(() => { shown.current.add('wake'); setPose('idle'); setNudge({ text: g.wake, cta: g.start, sec: 'wake' }) }, 9000)
-    return () => clearTimeout(id)
-  }, [pose])
+    const first = setTimeout(() => appear(true), 7000)   // après le chargement
+    const every = setInterval(() => appear(false), 60000)
+    return () => { clearTimeout(first); clearInterval(every); clearTimeout(hideT) }
+  }, [cookie, lang])
 
   // Cookies (inchangé)
   useEffect(() => { let st = null; try { st = localStorage.getItem('scalify-consent') } catch (_) {} if (!st) setCookie(true) }, [])

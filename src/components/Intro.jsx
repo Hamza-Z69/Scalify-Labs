@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useStore } from '../lib/store.jsx'
 import { gsap, ScrollTrigger } from '../lib/smooth.js'
 import MeshCanvas from '../webgl/MeshCanvas.jsx'
@@ -28,6 +29,7 @@ export default function Intro() {
   const root = useRef(null)
   const stage = useRef(null)
   const track = useRef(null)
+  const bridge = useRef(null)
   const [reduce, setReduce] = useState(false)
   const L = LINE[lang] || LINE.fr
 
@@ -46,7 +48,7 @@ export default function Intro() {
       const w = st.clientWidth, h = st.clientHeight
       const mobile = w < 768
       // Ellipse bornée : jamais sur le titre (au-dessus) ni sur la phrase (en dessous) ni hors écran
-      const cy = h * 0.47, pad = mobile ? 34 : 50
+      const cy = h * 0.47, pad = mobile ? 46 : 50
       const kk = st.querySelector('.dif__k'), ln = st.querySelector('.dif__line')
       const kBot = kk ? kk.offsetTop + kk.offsetHeight : 0
       const lTop = ln ? ln.offsetTop : h
@@ -73,10 +75,44 @@ export default function Intro() {
 
       // Entrée : le point, le titre et les lignes apparaissent PENDANT que la section monte
       // (pas d'écran noir entre la fin du hero et la constellation)
-      gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 90%', end: 'top 10%', scrub: 0.6 } })
-        .to(st.querySelector('.dif__dot'), { scale: 1, duration: 0.5, ease: 'back.out(3)' }, 0)
+      gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 5%', scrub: 0.4 } })
         .to(el.querySelector('.mesh-canvas'), { opacity: 0.55, duration: 1 }, 0)
-        .to(st.querySelector('.dif__k'), { opacity: 1, y: 0, duration: 0.4 }, 0.4)
+        .to(st.querySelector('.dif__dot'), { scale: 1, duration: 0.16, ease: 'back.out(4)' }, 0.8)
+        .to(st.querySelector('.dif__k'), { opacity: 1, y: 0, duration: 0.15 }, 0.85)
+
+      // Le fil de lumière : la lumière du portail (centre du hero) coule vers le bas, une comète
+      // file le long du fil et vient « allumer » le point de la constellation.
+      const br = bridge.current
+      if (br) {
+        const thread = br.querySelector('.dif__thread'), comet = br.querySelector('.dif__comet')
+        const dotEl = st.querySelector('.dif__dot')
+        const heroEl = document.querySelector('.htun')
+        const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
+        const draw = (p) => {
+          const vh = window.innerHeight
+          const hr = heroEl ? heroEl.getBoundingClientRect() : null
+          const coreY = hr ? hr.top + Math.min(hr.height, vh) * 0.5 : -40
+          const d = dotEl.getBoundingClientRect()
+          const x = d.left + d.width / 2, dotY = d.top + d.height / 2
+          const e = ease(Math.min(1, p / 0.82))
+          const top = Math.max(-20, coreY)
+          const head = coreY + (dotY - coreY) * e
+          const h = Math.max(0, head - top)
+          const fade = p > 0.84 ? Math.max(0, 1 - (p - 0.84) / 0.16) : 1
+          thread.style.transform = `translate3d(${x}px, ${top}px, 0)`
+          thread.style.height = h + 'px'
+          thread.style.opacity = String(fade * Math.min(1, p / 0.05))
+          comet.style.transform = `translate3d(${x}px, ${head}px, 0) scale(${(0.6 + e * 0.6).toFixed(3)})`
+          comet.style.opacity = String(fade * Math.min(1, p / 0.05))
+        }
+        const show = (v) => { br.style.visibility = v ? 'visible' : 'hidden' }
+        show(false)
+        ScrollTrigger.create({
+          trigger: el, start: 'top 95%', end: 'top 5%',
+          onUpdate: (self) => draw(self.progress),
+          onToggle: (self) => show(self.isActive),
+        })
+      }
 
       const tl = gsap.timeline({ defaults: { ease: 'none' } })
       tl.to(st.querySelectorAll('.dif__ring'), { scale: 1, opacity: 1, duration: 0.18, stagger: 0.035, ease: 'power2.out' }, 0)
@@ -125,6 +161,9 @@ export default function Intro() {
 
   return (
     <section id="presentation" className="intro intro--diffuse" ref={root}>
+      {typeof document !== 'undefined' && createPortal(
+        <div className="dif__bridge" ref={bridge} aria-hidden><span className="dif__thread" /><span className="dif__comet" /></div>,
+        document.body)}
       <MeshCanvas intensity={0.7} bgVar="--bg" lineVar="--accent" />
       <div className="intro__veil" />
 
