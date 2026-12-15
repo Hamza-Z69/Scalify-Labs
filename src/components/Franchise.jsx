@@ -32,13 +32,13 @@ export default function Franchise() {
   const phaseK = useRef(null)
   const phaseT = useRef(null)
   const hqProg = useRef(null)
-  const [budget, setBudget] = useState(2000)
+  const [budget, setBudget] = useState(1000)
   const COST = 24
   const perMonth = Math.round(budget / COST)
   const planCta = (e) => {
     e.preventDefault()
-    const msg = f.sim.msg(fmt(budget, lang), perMonth)
-    window.dispatchEvent(new CustomEvent('scalify:prefill', { detail: { message: msg } }))
+    // Le champ « Contexte » reste entièrement libre : on ouvre simplement le formulaire
+    window.dispatchEvent(new CustomEvent('scalify:prefill', { detail: {} }))
     try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'franchise_simulator', budget, estimate: perMonth }) } catch (_) {}
     scrollTo('#contact')
   }

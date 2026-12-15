@@ -250,8 +250,8 @@ export default function Mascot() {
   }
   const reco = ans.goal ? g.reco[ans.goal] : null
   const book = () => {
-    const msg = g.prefill(reco?.t || '', { goal: ans.goalL, sector: ans.sectorL, budget: ans.budgetL })
-    window.dispatchEvent(new CustomEvent('scalify:prefill', { detail: { message: msg } }))
+    // Champ « Contexte » laissé libre : on ouvre seulement le formulaire
+    window.dispatchEvent(new CustomEvent('scalify:prefill', { detail: {} }))
     try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'kurama_diagnostic', goal: ans.goal, sector: ans.sector, budget: ans.budget }) } catch (_) {}
     go('contact')
   }
