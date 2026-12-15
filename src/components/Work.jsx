@@ -93,7 +93,7 @@ export default function Work() {
   }, [])
 
   return (
-    <section id="work" className="work" ref={section}>
+    <section id="work" className="work" ref={section} data-hscroll>
       <div className="work__bg" ref={bg} aria-hidden>
         {['WORK', 'WORK', 'WORK'].map((w, r) => (
           <div className="work__bg-line" key={r}>{`${w} ${w} ${w} ${w} ${w} ${w}`}</div>
