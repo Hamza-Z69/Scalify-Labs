@@ -194,3 +194,42 @@
 
 /* Pas de bande noire avant/après la partie animée (sans marge noire) */
 .section.sec { padding-top: 0; padding-bottom: 0; }
+
+/* ===== Section complète (plus de bandes sur les côtés) ===== */
+.section.sec { padding: 0; }
+.sec__pin { padding: 0 var(--pad-x); box-sizing: border-box; }
+
+/* ===== Lignes cliquables ===== */
+.idx__row { cursor: pointer; }
+.idx__row:not(.is-on):hover .idx__name { -webkit-text-stroke-color: color-mix(in oklab, var(--accent), transparent 20%); }
+
+/* ===== Pastille de guidage (même langage que « Sur-mesure ») ===== */
+.idx__next { align-self: center; display: inline-flex; align-items: center; gap: 14px; white-space: nowrap; margin: 0 auto;
+  padding: 9px 16px; border-radius: 999px; background: color-mix(in oklab, var(--panel), transparent 8%); border: 1px solid var(--rule);
+  backdrop-filter: blur(8px); box-shadow: 0 14px 30px -14px rgba(0,0,0,.7); position: relative; z-index: 3; }
+.idx__ticks { display: inline-flex; gap: 5px; align-items: center; }
+.idx__ticks button { width: 7px; height: 7px; padding: 0; border-radius: 50%; border: 0; background: var(--rule); cursor: pointer; transition: transform .3s var(--ease), background .3s, width .3s var(--ease); }
+.idx__ticks button.is-past { background: color-mix(in oklab, var(--accent), transparent 45%); }
+.idx__ticks button.is-on { width: 20px; border-radius: 4px; background: var(--accent); box-shadow: 0 0 10px color-mix(in oklab, var(--accent), transparent 40%); }
+.idx__ticks button:hover { transform: scale(1.3); }
+.idx__next-t { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.idx__next-t em { font-style: normal; color: var(--fg); }
+.idx__chev { color: var(--accent); font-size: 14px; animation: idxChev 1.3s ease-in-out infinite; }
+@keyframes idxChev { 0%, 100% { transform: translateY(-2px); opacity: .5; } 50% { transform: translateY(3px); opacity: 1; } }
+.idx__next.is-end { border-color: color-mix(in oklab, var(--accent), transparent 50%); }
+.idx__next.is-end .idx__next-t em { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .idx__next { display: none; } }
+
+/* ===== Mobile : image entière (fondu au lieu du volet) et plus grande ===== */
+@media (max-width: 900px) {
+  .sec__pin { padding: 0 20px; }
+  .idx__card { height: 26svh; }
+  .idx__img { clip-path: none; opacity: 0; transform: scale(1.04); transition: opacity .45s var(--ease), transform 1.2s var(--ease); background-position: center 35%; }
+  .idx__img.is-on { opacity: 1; transform: scale(1); }
+  .idx__view { height: calc(var(--rh) * 3.2); }
+  .idx__next { gap: 9px; padding: 7px 12px; }
+  .idx__ticks { gap: 3px; }
+  .idx__ticks button { width: 5px; height: 5px; }
+  .idx__ticks button.is-on { width: 14px; }
+  .idx__next-t { font-size: 9px; max-width: 58vw; overflow: hidden; text-overflow: ellipsis; }
+}

@@ -48,10 +48,12 @@ export default function Footer() {
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
   const [form, setForm] = useState({ firstname: '', name: '', company: '', email: '', phone: '', message: '' })
+  const [prefilled, setPrefilled] = useState(false)
   // Diagnostic Kurama → message pré-rempli + ouverture du formulaire une fois arrivé au contact
   useEffect(() => {
     const onPre = (e) => {
       setForm((f) => ({ ...f, message: e.detail?.message || f.message }))
+      if (e.detail?.message) setPrefilled(true)
       setTimeout(() => setOpen(true), 1500)
     }
     window.addEventListener('scalify:prefill', onPre)
@@ -191,7 +193,12 @@ export default function Footer() {
                 <label className="efield"><span>{F.email}</span><input required type="email" value={form.email} onChange={on('email')} /></label>
                 <label className="efield"><span>{F.phone}</span><input required type="tel" value={form.phone} onChange={on('phone')} /></label>
               </div>
-              <label className="efield"><span>{F.message}</span><textarea rows={2} value={form.message} onChange={on('message')} /></label>
+              <label className="efield"><span>{F.message}
+                {prefilled && form.message && (
+                  <button type="button" className="efield__clear" onClick={(e) => { e.preventDefault(); setForm((f) => ({ ...f, message: '' })); setPrefilled(false) }}>
+                    {lang === 'en' ? 'Pre-filled from your simulation · clear' : 'Pré-rempli d’après votre simulation · effacer'}
+                  </button>
+                )}</span><textarea rows={2} value={form.message} onChange={on('message')} /></label>
               {error && <div className="end__error">{error}</div>}
               <button type="submit" className="end__submit" data-cursor disabled={sending}>
                 {sending ? (lang === 'en' ? 'Sending…' : 'Envoi…') : <>{t.contact.submit} <span><svg className="ico-arrow" width="0.9em" height="0.9em" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" /></svg></span></>}

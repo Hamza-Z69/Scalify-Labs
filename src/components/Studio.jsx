@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useStore } from '../lib/store.jsx'
 import { useMagnetic } from '../lib/anim.js'
-import { gsap, ScrollTrigger, scrollTo } from '../lib/smooth.js'
+import { gsap, ScrollTrigger, scrollTo, getLenis } from '../lib/smooth.js'
 import './Studio.css'
 
 /* Écrans de démonstration (DOM pur, aucun visuel externe) */
@@ -54,7 +54,7 @@ function CrmScreen() {
 const SCREENS = { site: SiteScreen, app: AppScreen, crm: CrmScreen }
 
 export default function Studio() {
-  const { t } = useStore()
+  const { t, lang } = useStore()
   const s = t.studio
   const root = useRef(null)
   const pin = useRef(null)
@@ -62,6 +62,14 @@ export default function Studio() {
   const dev = useRef(null)
   const cta = useMagnetic(0.3)
   const [active, setActive] = useState(0)
+  const [prog, setProg] = useState(0)
+  const stRef = useRef(null)
+  // Clic sur une étape : on se place directement dessus
+  const jump = (i) => {
+    const st = stRef.current; if (!st) return
+    const to = st.start + (st.end - st.start) * [0.12, 0.5, 0.86][i]
+    const l = getLenis(); l ? l.scrollTo(to, { duration: 1.1 }) : window.scrollTo({ top: to, behavior: 'smooth' })
+  }
   const go = (e) => { e.preventDefault(); scrollTo('#contact') }
 
   useEffect(() => {
@@ -107,12 +115,13 @@ export default function Studio() {
         .fromTo(q('.stu__deal--move'), { autoAlpha: 1, xPercent: 0, left: '2%' }, { left: '68%', duration: 0.12, ease: 'power2.inOut' }, 0.86)
         .to({}, { duration: 0.04 })
 
-      ScrollTrigger.create({
+      stRef.current = ScrollTrigger.create({
         trigger: pin.current, start: 'top top', end: '+=260%', pin: pin.current, scrub: 0.7,
         anticipatePin: 1, invalidateOnRefresh: true, animation: tl,
         onUpdate: (self) => {
           const p = self.progress
           setActive(p < 0.36 ? 0 : p < 0.68 ? 1 : 2)
+          setProg(p)
         },
       })
 
@@ -132,7 +141,7 @@ export default function Studio() {
   }, [t])
 
   return (
-    <section id="studio" className="stu" ref={root}>
+    <section id="studio" className="stu" ref={root} data-own-guide>
       <div className="stu__pin" ref={pin}>
         <div className="stu__bgword" aria-hidden><span>SUR-MESURE · SITE · APP · CRM · SUR-MESURE · SITE · APP · CRM ·</span></div>
         <div className="wrap stu__grid">
@@ -140,17 +149,22 @@ export default function Studio() {
             <div className="kicker">{s.kicker}</div>
             <h2 className="stu__title display">{s.title_pre}<em className="serif-italic accent">{s.title_accent}</em></h2>
             <p className="stu__sub">{s.sub}</p>
-            <ol className="stu__steps">
-              {s.steps.map((st, i) => (
-                <li key={st.i} className={`stu__step ${active === i ? 'is-active' : ''}`}>
-                  <span className="stu__step-k mono">0{i + 1}</span>
+            <ol className="stu__steps" style={{ '--p': prog }}>
+              <span className="stu__rail" aria-hidden><span /></span>
+              {s.steps.map((st, i) => {
+                const lo = [0, 0.36, 0.68][i], hi = [0.36, 0.68, 1][i]
+                const sp = Math.max(0, Math.min(1, (prog - lo) / (hi - lo)))
+                return (
+                <li key={st.i} className={`stu__step ${active === i ? 'is-active' : ''} ${sp >= 1 ? 'is-done' : ''}`} style={{ '--sp': sp }} onClick={() => jump(i)} data-cursor>
+                  <span className="stu__step-k mono"><span className="stu__ring" aria-hidden />0{i + 1}</span>
                   <div className="stu__step-b">
                     <span className="stu__step-n">{st.n}</span>
                     <span className="stu__step-d">{st.d}</span>
                     <span className="stu__step-tags">{st.tags.map((tg) => <em key={tg}>{tg}</em>)}</span>
                   </div>
                 </li>
-              ))}
+                )
+              })}
             </ol>
             <a ref={cta} href="#contact" onClick={go} className="btn btn--primary stu__cta" data-cursor>{s.cta} <span className="btn__arrow">→</span></a>
           </div>
@@ -161,6 +175,21 @@ export default function Studio() {
                 <div className="stu__bar"><span className="stu__dots"><i /><i /><i /></span><span className="stu__url mono">{s.url[active]}</span></div>
                 <div className="stu__screen"><SiteScreen /><AppScreen /><CrmScreen /></div>
               </div>
+            </div>
+            {/* Guide de progression : où on en est, ce qui vient, et qu'il faut continuer */}
+            <div className={`stu__next ${prog > 0.97 ? 'is-end' : ''}`} aria-live="polite">
+              <span className="stu__segs">{[0, 1, 2].map((i) => {
+                const lo = [0, 0.36, 0.68][i], hi = [0.36, 0.68, 1][i]
+                return <i key={i}><b style={{ transform: `scaleX(${Math.max(0, Math.min(1, (prog - lo) / (hi - lo)))})` }} /></i>
+              })}</span>
+              <span className="stu__next-t mono">
+                {prog > 0.97
+                  ? (lang === 'en' ? '3/3 · All set — keep scrolling' : '3/3 · C’est complet — continuez')
+                  : active < 2
+                    ? <>{lang === 'en' ? 'Step' : 'Étape'} {active + 1}/3 · {lang === 'en' ? 'Next:' : 'Suivant :'} <em>{s.steps[active + 1]?.n}</em></>
+                    : <>{lang === 'en' ? 'Step 3/3 · ' : 'Étape 3/3 · '}<em>{lang === 'en' ? 'Last one' : 'Dernière étape'}</em></>}
+              </span>
+              <span className="stu__chev" aria-hidden>↓</span>
             </div>
           </div>
         </div>

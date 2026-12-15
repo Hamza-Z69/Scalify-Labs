@@ -40,7 +40,7 @@ export default function Guide() {
     cueIdle = setTimeout(() => { if (!hasScrolled.v) setCuePulse(true) }, 4000)
 
     const activePin = () => {
-      const all = ScrollTrigger.getAll().filter((s) => s.pin && s.isActive)
+      const all = ScrollTrigger.getAll().filter((s) => s.pin && s.isActive && !(s.trigger && s.trigger.closest && s.trigger.closest('[data-own-guide]')))
       if (!all.length) return null
       const st = all[all.length - 1]
       return st.progress > 0.03 && st.progress < 0.96 ? st : null
@@ -61,7 +61,10 @@ export default function Guide() {
       // …et masqué quand un autre bouton « devis / audit » de la page est déjà en bas de l'écran
       const other = [...document.querySelectorAll('main a[href="#contact"], section a[href="#contact"]')]
         .some((a) => { if (a.classList.contains('gd-cta')) return false; const r = a.getBoundingClientRect(); return r.height > 0 && r.top < vh && r.bottom > vh * 0.68 })
-      setShowCta(y > vh * 1.2 && !nearEnd && !other)
+      // Mobile : dans une section qui a sa propre pastille de guidage, le bouton s'efface
+      const ownGuide = window.innerWidth < 768 && [...document.querySelectorAll('[data-own-guide]')]
+        .some((el) => { const r = el.getBoundingClientRect(); return r.top <= 2 && r.bottom >= vh - 2 })
+      setShowCta(y > vh * 1.2 && !nearEnd && !other && !ownGuide)
       // Aide « bloqué » : relancée à chaque arrêt de 3 s dans une section épinglée
       if (stuckRef.current) setStuck(null)
       clearTimeout(idle)

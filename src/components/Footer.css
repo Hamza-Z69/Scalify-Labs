@@ -128,3 +128,7 @@
   .end__logo-chip { grid-column: 1 / -1; order: -1; }
   .end__barleft { gap: 12px; }
 }
+
+/* Message pré-rempli (simulateur / Kurama) : signalé et effaçable */
+.efield__clear { margin-left: 10px; padding: 0; border: 0; background: none; font: inherit; font-size: 10px; letter-spacing: .08em; text-transform: none; color: color-mix(in oklab, #f3ede2, transparent 40%); text-decoration: underline; cursor: pointer; }
+.efield__clear:hover { color: #f3ede2; }

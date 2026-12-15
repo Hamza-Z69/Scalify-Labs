@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useStore } from '../lib/store.jsx'
 import { useReveal, useMagnetic } from '../lib/anim.js'
 import { RotatingWord } from './bits.jsx'
-import { gsap, ScrollTrigger, scrollTo } from '../lib/smooth.js'
+import { gsap, ScrollTrigger, scrollTo, getLenis } from '../lib/smooth.js'
 import MeshCanvas from '../webgl/MeshCanvas.jsx'
 import './Sectors.css'
 
@@ -21,13 +21,21 @@ const SECTOR_IMG = [
 ]
 
 export default function Sectors() {
-  const { t } = useStore()
+  const { t, lang } = useStore()
   const ref = useReveal({ y: 32, stagger: 0.1 })
   const stage = useRef(null)
   const tube = useRef(null)
   const card = useRef(null)
   const cap = useRef(null)
   const counter = useRef(null)
+  const nextT = useRef(null)
+  const ticks = useRef(null)
+  const stRef = useRef(null)
+  const jump = (i) => {
+    const st = stRef.current; if (!st) return
+    const to = st.start + (st.end - st.start) * (i / Math.max(1, items.length - 1))
+    const l = getLenis(); l ? l.scrollTo(to, { duration: 1 }) : window.scrollTo({ top: to, behavior: 'smooth' })
+  }
   const [ni, setNi] = useState(0)
 
   useEffect(() => {
@@ -67,9 +75,19 @@ export default function Sectors() {
         imgs.forEach((im, i) => im.classList.toggle('is-on', i === act))
         if (cap.current) cap.current.textContent = items[act]?.desc || ''
         if (counter.current) counter.current.textContent = String(act + 1).padStart(2, '0')
+        // Pastille de guidage : où on en est + secteur suivant
+        if (ticks.current) Array.from(ticks.current.children).forEach((k, i) => { k.classList.toggle('is-on', i === act); k.classList.toggle('is-past', i < act) })
+        if (nextT.current) {
+          const en = lang === 'en'
+          const nx = items[act + 1]
+          nextT.current.innerHTML = nx
+            ? `${en ? 'Sector' : 'Secteur'} ${act + 1}/${n} · ${en ? 'Next:' : 'Suivant :'} <em>${nx.name}</em>`
+            : `${n}/${n} · <em>${en ? 'Not listed? Ask us' : 'Pas dans la liste ? Demandez-nous'}</em>`
+          nextT.current.parentElement.classList.toggle('is-end', !nx)
+        }
       }
     }
-    const st = ScrollTrigger.create({
+    const st = stRef.current = ScrollTrigger.create({
       trigger: pin, start: 'top top', end: '+=' + (n * 28) + '%', pin, pinSpacing: true,
       scrub: 0.5, anticipatePin: 1, invalidateOnRefresh: true,
       snap: { snapTo: 1 / (n - 1), duration: { min: 0.2, max: 0.45 }, ease: 'power2.inOut', delay: 0.04 },
@@ -78,12 +96,12 @@ export default function Sectors() {
     })
     update(0)
     return () => st.kill()
-  }, [t])
+  }, [t, lang])
 
   const [tPre, tAccent] = t.sectors.title
 
   return (
-    <section id="secteurs" className="section sec" ref={ref}>
+    <section id="secteurs" className="section sec" ref={ref} data-own-guide>
       <div className="sec__pin" ref={stage}>
         <MeshCanvas intensity={0.26} bgVar="--bg" lineVar="--accent" />
         <div className="sec__veil" />
@@ -113,7 +131,7 @@ export default function Sectors() {
             <div className="idx__view">
               <div className="idx__list" ref={tube}>
                 {items.map((it, i) => (
-                  <div className="idx__row" key={i} style={{ '--img': `url(${SECTOR_IMG[i % SECTOR_IMG.length]})` }}>
+                  <div className="idx__row" key={i} style={{ '--img': `url(${SECTOR_IMG[i % SECTOR_IMG.length]})` }} onClick={() => jump(i)} data-cursor>
                     <span className="idx__n mono">{String(i + 1).padStart(2, '0')}</span>
                     <span className="idx__name" data-t={it.name}>{it.name}</span>
                   </div>
@@ -131,6 +149,17 @@ export default function Sectors() {
                 <span className="idx__desc" ref={cap}>{items[0].desc}</span>
               </div>
             </div>
+          </div>
+
+          {/* Guidage : 10 repères cliquables + secteur suivant + invitation à continuer */}
+          <div className="idx__next" aria-live="polite">
+            <span className="idx__ticks" ref={ticks}>
+              {items.map((it, i) => <button key={i} type="button" className={i === 0 ? 'is-on' : ''} onClick={() => jump(i)} aria-label={it.name} />)}
+            </span>
+            <span className="idx__next-t mono" ref={nextT}>
+              {lang === 'en' ? 'Sector' : 'Secteur'} 1/{items.length} · {lang === 'en' ? 'Next:' : 'Suivant :'} <em>{items[1]?.name}</em>
+            </span>
+            <span className="idx__chev" aria-hidden>↓</span>
           </div>
         </div>
       </div>
