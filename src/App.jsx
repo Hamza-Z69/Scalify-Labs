@@ -6,7 +6,7 @@ import Loader from './components/Loader.jsx'
 import Nav from './components/Nav.jsx'
 import Hero from './components/Hero.jsx'
 import HeroTunnel from './components/HeroTunnel.jsx'
-import ProgressDot from './components/ProgressDot.jsx'
+import Guide from './components/Guide.jsx'
 import Intro from './components/Intro.jsx'
 import Proof from './components/Proof.jsx'
 import Clients from './components/Clients.jsx'
@@ -43,7 +43,7 @@ export default function App() {
       </main>
       <Footer />
       <Mascot />
-      <ProgressDot />
+      <Guide />
     </StoreProvider>
   )
 }

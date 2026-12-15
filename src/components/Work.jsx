@@ -46,13 +46,16 @@ export default function Work() {
     mm.add('all', () => {
       const el = track.current
       const dist = () => Math.max(0, el.scrollWidth - window.innerWidth)
-      const tw = gsap.to(el, {
-        x: () => -dist(), ease: 'none',
-        scrollTrigger: { trigger: section.current, start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1, anticipatePin: 1, invalidateOnRefresh: true },
+      // Petit temps d'arrêt au début : le texte d'intro reste lisible avant que les vidéos défilent
+      const HOLD = 0.15   // part du défilement consacrée à l'arrêt
+      const tw = gsap.timeline({
+        scrollTrigger: { trigger: section.current, start: 'top top', end: () => '+=' + dist() * (1 + HOLD), pin: true, scrub: 1, anticipatePin: 1, invalidateOnRefresh: true },
       })
+      tw.to({}, { duration: HOLD })
+        .to(el, { x: () => -dist(), ease: 'none', duration: 1 })
       const bgTw = gsap.to(bg.current, {
         x: () => -dist() * 0.35, ease: 'none',
-        scrollTrigger: { trigger: section.current, start: 'top top', end: () => '+=' + dist(), scrub: 1, invalidateOnRefresh: true },
+        scrollTrigger: { trigger: section.current, start: () => 'top+=' + dist() * HOLD + ' top', end: () => '+=' + dist(), scrub: 1, invalidateOnRefresh: true },
       })
       const onLoad = () => ScrollTrigger.refresh()
       window.addEventListener('load', onLoad)
@@ -93,7 +96,7 @@ export default function Work() {
   }, [])
 
   return (
-    <section id="work" className="work" ref={section}>
+    <section id="work" className="work" ref={section} data-hscroll>
       <div className="work__bg" ref={bg} aria-hidden>
         {['WORK', 'WORK', 'WORK'].map((w, r) => (
           <div className="work__bg-line" key={r}>{`${w} ${w} ${w} ${w} ${w} ${w}`}</div>

@@ -191,3 +191,6 @@
   .idx__desc { font-size: 16px; }
 }
 @media (max-width: 900px) { .idx__card { height: 20svh; } .idx__view { height: calc(var(--rh) * 3.8); } }
+
+/* Pas de bande noire avant/après la partie animée (sans marge noire) */
+.section.sec { padding-top: 0; padding-bottom: 0; }

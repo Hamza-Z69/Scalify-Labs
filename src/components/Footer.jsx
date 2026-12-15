@@ -160,7 +160,7 @@ export default function Footer() {
         <h2 className="end__title">{t.contact.title}</h2>
         <button ref={go} className="end__go" onClick={() => setOpen(true)} data-cursor="Ouvrir">
           <span className="end__go-word">{t.end.go}</span>
-          <span className="end__go-arrow">↗</span>
+          <span className="end__go-arrow"><svg className="ico-arrow" width="0.9em" height="0.9em" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" /></svg></span>
         </button>
         <ul className="end__bullets">
           {t.contact.bullets.map((bl) => <li key={bl}>{bl}</li>)}
@@ -177,6 +177,11 @@ export default function Footer() {
             </div>
           ) : (
             <form className="end__form" onSubmit={submit}>
+              <div className="end__fhead">
+                <p className="end__fk">{t.contact.kicker}</p>
+                <p className="end__ft">{t.contact.bullets[0]}</p>
+                <p className="end__fs">{t.contact.bullets.slice(1).join(' · ')}</p>
+              </div>
               <div className="end__row2">
                 <label className="efield"><span>{F.firstname}</span><input required value={form.firstname} onChange={on('firstname')} /></label>
                 <label className="efield"><span>{F.name}</span><input required value={form.name} onChange={on('name')} /></label>
@@ -189,7 +194,7 @@ export default function Footer() {
               <label className="efield"><span>{F.message}</span><textarea rows={2} value={form.message} onChange={on('message')} /></label>
               {error && <div className="end__error">{error}</div>}
               <button type="submit" className="end__submit" data-cursor disabled={sending}>
-                {sending ? (lang === 'en' ? 'Sending…' : 'Envoi…') : <>{t.contact.submit} <span>↗</span></>}
+                {sending ? (lang === 'en' ? 'Sending…' : 'Envoi…') : <>{t.contact.submit} <span><svg className="ico-arrow" width="0.9em" height="0.9em" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" /></svg></span></>}
               </button>
             </form>
           )}

@@ -75,8 +75,8 @@ export default function HeroTunnel({ start = true }) {
       tl.fromTo(plane.current, { '--ty': from }, { '--ty': to, ease: 'none', duration: 1 })
       return () => { tl.scrollTrigger?.kill(); tl.kill() }
     }
-    mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', buildDive(300, -320))
-    mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', buildDive(120, -200))
+    mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', buildDive(-40, -320))
+    mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', buildDive(0, -200))
     mm.add('(prefers-reduced-motion: reduce)', buildSimple(10, -280))
     return () => mm.revert()
   }, [])

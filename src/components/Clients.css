@@ -52,3 +52,9 @@
 
 /* Mention source données (discrète) */
 .clients__note { font-family: var(--font-mono); font-size: 11px; line-height: 1.5; color: var(--muted); text-align: center; margin: 26px auto 0; max-width: min(90%, 60ch); padding: 0 var(--pad-x); opacity: .85; }
+
+/* Rangées manipulables partout : glisser à la souris / au doigt, swipe trackpad */
+.reelrow.is-manual { cursor: grab; user-select: none; -webkit-user-select: none; }
+.reelrow.is-manual:active { cursor: grabbing; }
+.reelrow.is-manual video { pointer-events: none; }
+.clients__hint { margin-top: 14px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }

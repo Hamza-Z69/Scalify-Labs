@@ -87,3 +87,6 @@
   .pl__desc { padding-left: 0; }
   .pl__rname { font-size: 13px; }
 }
+
+/* Marges latérales (le titre et le terminal touchaient les bords) */
+.pl__stage { padding: 0 var(--pad-x); box-sizing: border-box; }

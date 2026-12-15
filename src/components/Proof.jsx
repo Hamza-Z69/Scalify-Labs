@@ -25,7 +25,7 @@ function Odometer({ value, run, delay = 0 }) {
         const d = +c, k = di++
         return (
           <span key={i} className="odo__col" aria-hidden>
-            <span className="odo__strip" style={{ transform: `translateY(${go ? -d * 10 : 0}%)`, transitionDelay: `${delay + k * 70}ms` }}>
+            <span className="odo__strip" style={{ transform: `translateY(${go ? -d * 10 : 0}%)`, transitionDelay: `${Math.round(delay * 0.4) + k * 35}ms` }}>
               {'0123456789'.split('').map((n) => <span key={n}>{n}</span>)}
             </span>
             <span className="odo__sizer">0</span>
