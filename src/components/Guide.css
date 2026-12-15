@@ -58,3 +58,16 @@
 .gd-rail__i.is-past .gd-rail__dot { background: rgba(231,125,60,.7); }
 .gd-rail__lb { right: 26px; background: rgba(14,10,6,.85); color: #f3ede2; border-color: rgba(243,237,226,.15); }
 @media (max-width: 767px) { .gd-rail { padding: 8px 3px; right: 4px; } }
+
+/* Bouton « Audit gratuit » aussi sur ordinateur (le menu du haut se cache au défilement) */
+@media (min-width: 768px) {
+  .gd-cta { position: fixed; left: 24px; bottom: 24px; z-index: 74; display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 999px;
+    background: var(--accent); color: var(--accent-fg); font-weight: 600; font-size: 14px; box-shadow: 0 14px 30px -12px var(--accent);
+    transform: translateY(100px); transition: transform .45s var(--ease); }
+  .gd-cta.is-on { transform: none; }
+}
+/* Bandeau cookies présent → le bouton et la pastille « Continuez » passent au-dessus */
+@media (max-width: 767px) {
+  .has-cookiebar .gd-cta { bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .has-cookiebar .gd-stuck, .has-cookiebar .gd-stuck.has-cta { bottom: calc(138px + env(safe-area-inset-bottom)); }
+}

@@ -17,7 +17,7 @@ export default function Method() {
   useEffect(() => {
     const n = steps.length
     const st = ScrollTrigger.create({
-      trigger: stage.current, start: 'top top', end: '+=' + n * 110 + '%',
+      trigger: stage.current, start: 'top top', end: '+=' + n * 65 + '%',
       pin: true, anticipatePin: 1, scrub: 0.4, invalidateOnRefresh: true,
       onUpdate: (self) => {
         const p = self.progress

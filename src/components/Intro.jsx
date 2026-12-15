@@ -71,19 +71,24 @@ export default function Intro() {
       gsap.set(st.querySelector('.dif__k'), { opacity: 0, y: 10 })
       gsap.set(el.querySelector('.mesh-canvas'), { opacity: 0.15 })
 
+      // Entrée : le point, le titre et les lignes apparaissent PENDANT que la section monte
+      // (pas d'écran noir entre la fin du hero et la constellation)
+      gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 90%', end: 'top 10%', scrub: 0.6 } })
+        .to(st.querySelector('.dif__dot'), { scale: 1, duration: 0.5, ease: 'back.out(3)' }, 0)
+        .to(el.querySelector('.mesh-canvas'), { opacity: 0.55, duration: 1 }, 0)
+        .to(st.querySelector('.dif__k'), { opacity: 1, y: 0, duration: 0.4 }, 0.4)
+
       const tl = gsap.timeline({ defaults: { ease: 'none' } })
-      tl.to(st.querySelector('.dif__dot'), { scale: 1, duration: 0.1, ease: 'back.out(3)' }, 0)
-        .to(st.querySelector('.dif__k'), { opacity: 1, y: 0, duration: 0.08 }, 0.02)
-        .to(st.querySelectorAll('.dif__ring'), { scale: 1, opacity: 1, duration: 0.18, stagger: 0.035, ease: 'power2.out' }, 0.04)
-        .to(st.querySelectorAll('.dif__ring'), { opacity: 0, duration: 0.12, stagger: 0.035 }, 0.2)
-        .to(el.querySelector('.mesh-canvas'), { opacity: 1, duration: 0.3 }, 0.18)
-        .to(rays, { scaleX: 1, duration: 0.12, stagger: 0.018, ease: 'power2.out' }, 0.28)
-        .to(logos, { x: (i, e) => +e.dataset.x, y: (i, e) => +e.dataset.y, scale: 1, opacity: 1, duration: 0.14, stagger: 0.018, ease: 'power3.out' }, 0.3)
-        .to(st.querySelectorAll('.dif__line span'), { yPercent: 0, duration: 0.1, stagger: 0.05, ease: 'power3.out' }, 0.62)
+      tl.to(st.querySelectorAll('.dif__ring'), { scale: 1, opacity: 1, duration: 0.18, stagger: 0.035, ease: 'power2.out' }, 0)
+        .to(st.querySelectorAll('.dif__ring'), { opacity: 0, duration: 0.12, stagger: 0.035 }, 0.16)
+        .to(el.querySelector('.mesh-canvas'), { opacity: 1, duration: 0.25 }, 0.1)
+        .to(rays, { scaleX: 1, duration: 0.12, stagger: 0.018, ease: 'power2.out' }, 0.2)
+        .to(logos, { x: (i, e) => +e.dataset.x, y: (i, e) => +e.dataset.y, scale: 1, opacity: 1, duration: 0.14, stagger: 0.018, ease: 'power3.out' }, 0.22)
+        .to(st.querySelectorAll('.dif__line span'), { yPercent: 0, duration: 0.1, stagger: 0.05, ease: 'power3.out' }, 0.52)
         .to({}, { duration: 0.2 })
 
       ScrollTrigger.create({
-        trigger: el, start: 'top top', end: '+=170%', pin: true, scrub: 0.6,
+        trigger: el, start: 'top top', end: '+=150%', pin: true, scrub: 0.6,
         anticipatePin: 1, invalidateOnRefresh: true, animation: tl,
         onRefreshInit: place,
       })

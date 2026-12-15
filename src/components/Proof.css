@@ -111,3 +111,9 @@
   .prf__foot { grid-row: 5; padding-top: 12px; }
   .prf__note { display: none; }
 }
+
+/* Chiffres lisibles même en défilant : roulement plus court, entrée sans flou */
+.odo__strip { transition-duration: .65s; }
+@keyframes prfIn2 { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.prf__main { animation: prfIn2 .3s var(--ease) both; }
+.prf__side { animation: prfIn2 .3s .08s var(--ease) both; }

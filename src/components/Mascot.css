@@ -153,3 +153,7 @@
 .kur__link { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: left; }
 .kur__link:hover { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .kur__ping, .pose-wind .mascot__img { animation: none; } }
+
+/* Rangé sur le côté : la bulle disparaît avec lui */
+.mascot .kur__nudge { transition: opacity .25s; }
+.mascot.is-tucked .kur__nudge { opacity: 0; pointer-events: none; }

@@ -95,8 +95,10 @@ export default function Mascot() {
   const nudgeCount = useRef(0)
   const poseRef = useRef('idle'); poseRef.current = pose
   const uiRef = useRef(false); uiRef.current = panel !== null || cookie
+  const nudgeRef = useRef(null); nudgeRef.current = nudge
+  const footRef = useRef(false)
 
-  const P = useRef({ pos: { x: 0, y: 0 }, prev: { x: 0, y: 0 }, vel: { x: 0, y: 0 }, home: { x: 0, y: 0 }, ptr: { x: -1, y: -1 }, target: { x: 0, y: 0 }, held: false, flung: false, settleT: 0, lastActivity: Date.now(), down: null })
+  const P = useRef({ tk: 0, lastScroll: 0, pos: { x: 0, y: 0 }, prev: { x: 0, y: 0 }, vel: { x: 0, y: 0 }, home: { x: 0, y: 0 }, ptr: { x: -1, y: -1 }, target: { x: 0, y: 0 }, held: false, flung: false, settleT: 0, lastActivity: Date.now(), down: null })
 
   const celebrate = (ms = 2200) => { setPose('celebrate'); setConfetti(true); setTimeout(() => setConfetti(false), 1500); setTimeout(() => setPose('idle'), ms) }
 
@@ -132,7 +134,17 @@ export default function Mascot() {
       if (!reduce && s.ptr.x >= 0 && !s.held) look = Math.max(-12, Math.min(12, (s.ptr.x - (s.pos.x + SIZE / 2)) / 40))
       const lean = Math.max(-14, Math.min(14, (s.pos.x - s.prev.x) * 1.2)) + look
       const sc = s.held ? 1.1 : 1
-      if (wrap.current) wrap.current.style.transform = `translate3d(${s.pos.x}px, ${s.pos.y}px, 0)`
+      // Rangé automatiquement : il se cache sur le côté pendant qu'on fait défiler, sur la barre du
+      // bas (FR/EN, mentions) et quand le formulaire est ouvert ; il revient dès qu'on s'arrête de lire.
+      const modalOpen = !!document.querySelector('.end__modal.is-open')
+      const scrolling = Date.now() - s.lastScroll < 1600
+      const tuck = !uiRef.current && !s.held && !s.flung && (footRef.current || modalOpen || (scrolling && !nudgeRef.current))
+      s.tk += ((tuck ? 1 : 0) - s.tk) * 0.12
+      if (wrap.current) {
+        wrap.current.style.transform = `translate3d(${(s.pos.x + s.tk * (SIZE + 30)).toFixed(1)}px, ${s.pos.y}px, 0)`
+        wrap.current.style.pointerEvents = s.tk > 0.5 ? 'none' : ''
+        wrap.current.classList.toggle('is-tucked', s.tk > 0.3)
+      }
       if (fox.current) fox.current.style.transform = `rotate(${lean.toFixed(2)}deg) scale(${sc})`
       // Scroll rapide → il s'accroche (pose « wind »)
       const now = performance.now(), y = window.scrollY
@@ -145,8 +157,12 @@ export default function Mascot() {
     loop()
     const wakeUp = () => { s.lastActivity = Date.now(); if (poseRef.current === 'sleep') setPose('idle') }
     const onMove = (e) => { s.ptr = { x: e.clientX, y: e.clientY }; wakeUp(); if (s.held && s.down) s.target = { x: e.clientX - s.down.ox, y: e.clientY - s.down.oy } }
-    window.addEventListener('pointermove', onMove); window.addEventListener('scroll', wakeUp, { passive: true })
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('pointermove', onMove); window.removeEventListener('scroll', wakeUp) }
+    const onScroll = () => { s.lastScroll = Date.now(); wakeUp() }
+    window.addEventListener('pointermove', onMove); window.addEventListener('scroll', onScroll, { passive: true })
+    const bar = document.querySelector('.end__bar')
+    const fio = bar ? new IntersectionObserver(([e]) => { footRef.current = e.isIntersecting }, { threshold: 0 }) : null
+    if (fio) fio.observe(bar)
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('pointermove', onMove); window.removeEventListener('scroll', onScroll); fio && fio.disconnect() }
   }, [])
 
   // Section courante
@@ -188,6 +204,8 @@ export default function Mascot() {
 
   // Cookies (inchangé)
   useEffect(() => { let st = null; try { st = localStorage.getItem('scalify-consent') } catch (_) {} if (!st) setCookie(true) }, [])
+  // Bandeau cookies affiché → le bouton « Audit gratuit » passe au-dessus (classe lue par Guide.css)
+  useEffect(() => { document.documentElement.classList.toggle('has-cookiebar', cookie) }, [cookie])
   const chooseCookie = (val) => {
     try { localStorage.setItem('scalify-consent', val) } catch (_) {}
     try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'cookie_consent', consent_status: val }) } catch (_) {}

@@ -177,6 +177,11 @@ export default function Footer() {
             </div>
           ) : (
             <form className="end__form" onSubmit={submit}>
+              <div className="end__fhead">
+                <p className="end__fk">{t.contact.kicker}</p>
+                <p className="end__ft">{t.contact.bullets[0]}</p>
+                <p className="end__fs">{t.contact.bullets.slice(1).join(' · ')}</p>
+              </div>
               <div className="end__row2">
                 <label className="efield"><span>{F.firstname}</span><input required value={form.firstname} onChange={on('firstname')} /></label>
                 <label className="efield"><span>{F.name}</span><input required value={form.name} onChange={on('name')} /></label>

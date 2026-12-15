@@ -111,3 +111,20 @@
 /* Flèche en SVG (évite l'emoji ↗ affiché par iOS) */
 .ico-arrow { display: inline-block; vertical-align: -0.08em; }
 .end__go-arrow .ico-arrow { width: 18px; height: 18px; }
+
+/* Formulaire : en-tête explicite + intitulés de champs lisibles */
+.end__fhead { margin-bottom: 18px; }
+.end__fk { margin: 0 0 6px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+.end__ft { margin: 0; font-family: var(--font-display, inherit); font-size: clamp(22px, 2.4vw, 30px); line-height: 1.15; color: #f3ede2; }
+.end__fs { margin: 6px 0 0; font-size: 13.5px; color: color-mix(in oklab, #f3ede2, transparent 35%); }
+.efield span { font-size: 12px; opacity: 1; color: color-mix(in oklab, var(--accent), #fff 22%); letter-spacing: .1em; }
+
+/* Barre du bas : logo dans le flux, plus jamais par-dessus « Confidentialité » */
+.end__bar { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; }
+.end__logo-chip { position: static; transform: none; justify-self: center; }
+.end__lang { justify-self: end; }
+@media (max-width: 760px) {
+  .end__bar { grid-template-columns: 1fr auto; row-gap: 14px; }
+  .end__logo-chip { grid-column: 1 / -1; order: -1; }
+  .end__barleft { gap: 12px; }
+}
