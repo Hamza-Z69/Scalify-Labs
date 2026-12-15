@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useStore } from '../lib/store.jsx'
 import { useMagnetic } from '../lib/anim.js'
 import { gsap, ScrollTrigger, scrollTo } from '../lib/smooth.js'
@@ -28,6 +28,20 @@ export default function Franchise() {
   const cta = useMagnetic(0.3)
   const statEls = useRef([])
   const engEls = useRef([])
+  const phaseEl = useRef(null)
+  const phaseK = useRef(null)
+  const phaseT = useRef(null)
+  const hqProg = useRef(null)
+  const [budget, setBudget] = useState(2000)
+  const COST = 24
+  const perMonth = Math.round(budget / COST)
+  const planCta = (e) => {
+    e.preventDefault()
+    const msg = f.sim.msg(fmt(budget, lang), perMonth)
+    window.dispatchEvent(new CustomEvent('scalify:prefill', { detail: { message: msg } }))
+    try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'franchise_simulator', budget, estimate: perMonth }) } catch (_) {}
+    scrollTo('#contact')
+  }
 
   useEffect(() => {
     const el = root.current, s = svg.current
@@ -74,6 +88,14 @@ export default function Franchise() {
         const ph = p < 0.48 ? 0 : 1
         engEls.current.forEach((e, i) => e && e.classList.toggle('is-active', i === ph))
         el.classList.toggle('is-p2', ph === 1)
+        // Légende de phase sur la carte + anneau de progression autour du siège
+        if (phaseEl.current && phaseEl.current.dataset.ph !== String(ph)) {
+          phaseEl.current.dataset.ph = String(ph)
+          phaseK.current.textContent = `Phase ${ph + 1}/2`
+          phaseT.current.textContent = f.phases[ph]
+          phaseEl.current.classList.remove('is-swap'); void phaseEl.current.offsetWidth; phaseEl.current.classList.add('is-swap')
+        }
+        if (hqProg.current) hqProg.current.style.strokeDashoffset = String((1 - Math.min(1, Math.max(0, (p - 0.2) / 0.7))) * 100)
         const sp = Math.min(1, Math.max(0, (p - 0.2) / 0.6))
         setStats(sp)
       },
@@ -143,6 +165,10 @@ export default function Franchise() {
 
           <div className="frx__r">
             <div className="frx__hud frx__hud--tl mono"><span className="frx__dot" />{f.hud.cover}</div>
+            <div className="frx__phase" ref={phaseEl} data-ph="0" aria-live="polite">
+              <span className="frx__phase-k mono" ref={phaseK}>Phase 1/2</span>
+              <span className="frx__phase-t display" ref={phaseT}>{f.phases[0]}</span>
+            </div>
             <div className="frx__hud frx__hud--br mono">
               <span className="frx__hud-a">{f.hud.local}</span>
               <span className="frx__hud-b">{f.hud.recruit}</span>
@@ -169,11 +195,36 @@ export default function Franchise() {
               <g className="frx__hq">
                 <circle cx={HQ[0]} cy={HQ[1]} r="7" fill="url(#frxHq)" />
                 <circle className="frx__hq-ring" cx={HQ[0]} cy={HQ[1]} r="2.2" />
+                <circle className="frx__hq-track" cx={HQ[0]} cy={HQ[1]} r="4.4" />
+                <circle className="frx__hq-prog" ref={hqProg} cx={HQ[0]} cy={HQ[1]} r="4.4" pathLength="100" transform={`rotate(-90 ${HQ[0]} ${HQ[1]})`} />
                 <circle cx={HQ[0]} cy={HQ[1]} r="1.5" fill="var(--accent)" />
                 <text x={HQ[0] + 3.2} y={HQ[1] - 2.4} className="frx__hq-l">{f.hud.hq}</text>
               </g>
             </svg>
           </div>
+        </div>
+      </div>
+
+      {/* Simulateur réseau : budget → estimation de candidatures, sur notre coût moyen réel */}
+      <div className="wrap frs">
+        <div className="frs__l">
+          <div className="kicker">{f.sim.kicker}</div>
+          <h3 className="frs__title display">{f.sim.title[0]} <em className="serif-italic accent">{f.sim.title[1]}</em></h3>
+          <label className="frs__lab mono" htmlFor="frs-budget">{f.sim.budget}</label>
+          <div className="frs__budget display">{fmt(budget, lang)} €<span className="mono">/{lang === 'en' ? 'mo' : 'mois'}</span></div>
+          <input id="frs-budget" className="frs__range" type="range" min="500" max="10000" step="250" value={budget}
+            onChange={(e) => setBudget(+e.target.value)} style={{ '--v': ((budget - 500) / 9500) * 100 + '%' }} />
+          <div className="frs__scale mono"><span>500 €</span><span>10 000 €</span></div>
+        </div>
+        <div className="frs__r">
+          <div className="frs__out">
+            <span className="frs__big display">≈ {fmt(perMonth, lang)}</span>
+            <span className="frs__unit">{f.sim.perMonth}</span>
+          </div>
+          <div className="frs__year mono">≈ {fmt(perMonth * 12, lang)} {f.sim.perYear}</div>
+          <div className="frs__dots" aria-hidden>{Array.from({ length: 40 }).map((_, i) => <i key={i} className={i < Math.min(40, Math.round(perMonth / 10)) ? 'is-on' : ''} />)}</div>
+          <p className="frs__note">{f.sim.note}</p>
+          <a href="#contact" onClick={planCta} className="btn btn--primary frs__cta" data-cursor>{f.sim.cta} <span className="btn__arrow">→</span></a>
         </div>
       </div>
     </section>
