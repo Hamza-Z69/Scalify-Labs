@@ -107,3 +107,7 @@
   .end__row2 { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .end__big::after { animation: none; } }
+
+/* Flèche en SVG (évite l'emoji ↗ affiché par iOS) */
+.ico-arrow { display: inline-block; vertical-align: -0.08em; }
+.end__go-arrow .ico-arrow { width: 18px; height: 18px; }

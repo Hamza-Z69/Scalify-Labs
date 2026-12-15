@@ -54,7 +54,7 @@ export default function Nav() {
             ))}
           </div>
           <button className="nav__theme" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} aria-label="Theme" data-cursor>
-            {theme === 'light' ? '☾' : '☀'}
+            {theme === 'light' ? '\u263E\uFE0E' : '\u2600\uFE0E'}
           </button>
           <a ref={cta} href="#contact" onClick={(e) => go(e, 'contact')} className="btn btn--primary nav__cta" data-cursor>
             {t.nav.cta}
@@ -84,7 +84,7 @@ export default function Nav() {
                 <button key={l} className={lang === l ? 'is-active' : ''} onClick={() => setLang(l)}>{l}</button>
               ))}
             </div>
-            <button className="nav__theme" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>{theme === 'light' ? '☾' : '☀'}</button>
+            <button className="nav__theme" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>{theme === 'light' ? '\u263E\uFE0E' : '\u2600\uFE0E'}</button>
           </div>
         </div>
       </div>
