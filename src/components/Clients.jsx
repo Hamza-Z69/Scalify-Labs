@@ -43,7 +43,7 @@ export default function Clients() {
   // Mobile : marquee en transform + drag horizontal (touch-action pan-y => le
   // scroll vertical de la page n'est jamais bloqué). L'auto reprend après le geste.
   useEffect(() => {
-    if (!window.matchMedia('(hover: none)').matches) return
+    // Toutes plateformes : défilement auto + glisser (doigt ou souris) + swipe trackpad / Maj+molette
     const wrap = (o, h) => { if (h <= 0) return o; while (o <= -h) o += h; while (o > 0) o -= h; return o }
     // dir < 0 : dérive vers la gauche (offset 0 -> -h) ; dir > 0 : vers la droite (-h -> 0)
     const rows = [{ el: rowAEl.current, dir: -1 }, { el: rowBEl.current, dir: 1 }]
@@ -53,9 +53,20 @@ export default function Clients() {
       s.el.classList.add('is-manual')
       const half = () => s.el.scrollWidth / 2
       const apply = () => { s.el.style.transform = `translateX(${s.offset}px)` }
-      const down = (e) => { s.drag = true; s.paused = true; clearTimeout(s.resumeT); s.lastX = e.clientX; try { s.el.setPointerCapture(e.pointerId) } catch (_) {} }
+      const down = (e) => { if (e.pointerType === 'mouse' && e.button !== 0) return; e.preventDefault(); s.drag = true; s.paused = true; clearTimeout(s.resumeT); s.lastX = e.clientX; try { s.el.setPointerCapture(e.pointerId) } catch (_) {} }
       const move = (e) => { if (!s.drag) return; const h = half(); s.offset = wrap((s.offset ?? 0) + (e.clientX - s.lastX), h); s.lastX = e.clientX; apply() }
       const up = (e) => { if (!s.drag) return; s.drag = false; try { s.el.releasePointerCapture(e.pointerId) } catch (_) {}; clearTimeout(s.resumeT); s.resumeT = setTimeout(() => { s.paused = false }, 1400) }
+      // Trackpad (swipe gauche/droite) ou Maj+molette : fait défiler la rangée sans bouger la page
+      const wheel = (e) => {
+        const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX
+        if (Math.abs(dx) <= Math.abs(e.shiftKey ? 0 : e.deltaY)) return
+        e.preventDefault(); e.stopPropagation()
+        s.paused = true; clearTimeout(s.resumeT)
+        s.offset = wrap((s.offset ?? -half()) - dx, half()); apply()
+        s.resumeT = setTimeout(() => { s.paused = false }, 1400)
+      }
+      s.el.addEventListener('wheel', wheel, { passive: false })
+      cleanups.push(() => s.el.removeEventListener('wheel', wheel))
       s.el.addEventListener('pointerdown', down)
       s.el.addEventListener('pointermove', move)
       s.el.addEventListener('pointerup', up)
@@ -90,6 +101,7 @@ export default function Clients() {
           {t.clients.title[0]} <em className="serif-italic accent">{t.clients.title[1]}</em>
         </h2>
         <p className="clients__sub" data-reveal>{t.clients.sub}</p>
+        {t.clients.hint && <p className="clients__hint" data-reveal>{t.clients.hint}</p>}
       </div>
 
       <div className="reelwall">

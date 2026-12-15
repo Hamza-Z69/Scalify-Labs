@@ -55,6 +55,7 @@ export const CONTENT = {
       kicker: 'Ils nous font confiance',
       title: ['Un aperçu', 'de nos clients.'],
       sub: 'Extraits de campagnes réelles.',
+      hint: '← Glissez pour parcourir →',
       note: 'Évolutions mesurées sur Meta Ads & Google Ads, 12 derniers mois vs 12 mois précédents.',
       items: [
         { name: 'Le Roi du Matelas', sector: 'E-commerce literie · Meta Ads', metric: '+117 % de chiffre d’affaires', src: '/reels/roi-matelas.mp4' },
@@ -283,6 +284,7 @@ export const CONTENT = {
       kicker: 'Trusted by',
       title: ['A glimpse', 'of our clients.'],
       sub: 'Cuts from real campaigns.',
+      hint: '← Swipe to browse →',
       note: 'Changes measured on Meta Ads & Google Ads, last 12 months vs previous 12 months.',
       items: [
         { name: 'Le Roi du Matelas', sector: 'Bedding e-commerce · Meta Ads', metric: '+117 % revenue', src: '/reels/roi-matelas.mp4' },
